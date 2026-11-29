@@ -16,7 +16,7 @@ Update this file at the end of every working session so work can continue from a
 
 ## Implemented and tested
 
-Tests last run: 2026-11-29, `ruff check` clean, **all 0 passed** on SQLite (PostgreSQL not run this session; CI covers it).
+Tests last run: 2026-11-29, `ruff check` clean, **all 762 passed** on SQLite (PostgreSQL not run this session; CI covers it).
 
 - `apex.core`: env config, live trading impossible to enable, secret redaction in logs, injectable clock.
 - `apex.domain`: Bar, Timeframe, InstrumentSpec, CostModel; 40-instrument default universe (FX majors, US ETFs/stocks including DIA and the nine original sector funds, eight US-listed overseas stock-market funds (EFA, EEM, EWJ, EWG, EWU, EWC, EWA, EWZ), BTC/ETH, ES/MES/NQ/MNQ).
