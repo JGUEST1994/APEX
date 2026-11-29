@@ -9,7 +9,7 @@ Generated from `src/apex/strategies/hypotheses.py` (`apex hypotheses`). Every en
 | H51 | Micro pullback scalp | futures,crypto | 1m | 3+ trend bars then 1-2 bar pullback holding 9 EMA | next swing | below pullback low | ohlcv | SC-MICRO-001 |
 | H52 | Round-number fade | forex,crypto | 1m | first touch of round number | 5 bars | 5 ticks through | ohlcv | SC-ROUND-001 |
 
-## Momentum (5)
+## Momentum (6)
 
 | ID | Name | Markets | TF | Entry | Exit | Stop | Data | Code |
 |---|---|---|---|---|---|---|---|---|
@@ -18,8 +18,9 @@ Generated from `src/apex/strategies/hypotheses.py` (`apex hypotheses`). Every en
 | H08 | Intraday momentum (first half hour) | equity,futures | 30m | sign of first-30m return at 15:30 ET | close | none | ohlcv | MOM-ID30-001 |
 | H09 | 52-week high proximity | equity | 1d | close within 2% of 52w high | close 10% below entry high | 10% trail | multi | MOM-52WH-001 |
 | H10 | Crypto weekend momentum | crypto | 1h | Friday 20:00 UTC 24h return sign | Monday 00:00 UTC | 2 ATR | ohlcv | MOM-WKND-001 |
+| H61 | Dual momentum (Antonacci) | equity | 1d | monthly: best 12-month return of US vs overseas, if US > cash | monthly switch | switch to bonds | multi | MOM-DUAL-001 |
 
-## Mean Reversion (6)
+## Mean Reversion (7)
 
 | ID | Name | Markets | TF | Entry | Exit | Stop | Data | Code |
 |---|---|---|---|---|---|---|---|---|
@@ -28,9 +29,10 @@ Generated from `src/apex/strategies/hypotheses.py` (`apex hypotheses`). Every en
 | H13 | Internal bar strength | equity | 1d | (close-low)/(high-low) < 0.2 | next close > prior high | 5 days | ohlcv | MR-IBS-001 |
 | H14 | Consecutive down days | equity,futures | 1d | 3 lower closes and close > SMA200 | first up close | 5 bars | ohlcv | MR-DOWN-001 |
 | H15 | FX overnight reversion | forex | 1h | Asia range break > 1.5x average | London 10:00 | 2x Asia range | ohlcv | MR-ASIA-001 |
+| H55 | Double 7s (Connors) | equity | 1d | close > SMA200 and close = lowest close of 7 bars | close = highest close of 7 bars | none | ohlcv | MR-D7-001 |
 | H54 | Internal bar strength, fund basket | equity | 1d | per fund: (close-low)/(high-low) < 0.2 | per fund: close > prior high | 5 days | multi | MR-IBS-BASKET-001 |
 
-## Trend Following (5)
+## Trend Following (9)
 
 | ID | Name | Markets | TF | Entry | Exit | Stop | Data | Code |
 |---|---|---|---|---|---|---|---|---|
@@ -39,6 +41,10 @@ Generated from `src/apex/strategies/hypotheses.py` (`apex hypotheses`). Every en
 | H03 | EMA ribbon alignment | forex,crypto,futures | 1h,4h | all EMAs ordered and price above 8 EMA | ordering breaks | below 55 EMA | ohlcv | TF-EMA-RIB-001 |
 | H04 | ATR trailing trend | equity,futures,crypto | 1d | close > 50-day high | close < highest close - 3 ATR | 3 ATR trail | ohlcv | TF-CHAND-001 |
 | H05 | Cross-asset trend portfolio | futures,forex | 1d | 12-month return > 0 per market | monthly rebalance | volatility-scaled sizing | multi | TF-XASSET-001 |
+| H56 | Trend Template (Minervini) | equity | 1d | price > SMA50 > SMA150 > SMA200, SMA200 rising, >=30% above 52w low, within 25% of 52w high | close < SMA50 | 8% below entry | ohlcv | TF-TMPL-001 |
+| H57 | Holy Grail pullback (Raschke) | equity,futures,crypto,forex | 1d | ADX > 30, low touched 20 EMA, close > prior high | stop or target | pullback low | ohlcv | TF-HOLY-001 |
+| H60 | Parabolic SAR (Wilder) | equity,futures,crypto,forex | 1d | price crosses the SAR | reverse at the SAR | SAR | ohlcv | TF-PSAR-001 |
+| H62 | Ivy Portfolio timing (Faber) | equity | 1d | monthly: close > 10-month SMA per asset | monthly: close below the average | none | multi | TF-IVY-001 |
 
 ## Breakout (5)
 
@@ -125,4 +131,11 @@ Generated from `src/apex/strategies/hypotheses.py` (`apex hypotheses`). Every en
 | H49 | Regime classifier gating | futures,equity | 1d | regime = trend -> H06; regime = range -> H11 | regime change | underlying | ohlcv | ML-HMM-001 |
 | H50 | Meta-labelling | forex,crypto,futures,equity | 1h | primary signal; size by meta-model probability | primary exit | primary stop | ohlcv | ML-META-001 |
 | H53 | Walk-forward logistic triple-barrier | forex,equity,crypto,futures | 1h,1d | walk-forward P(up) > 0.55 (long) / < 0.45 (short) | probability back inside band | triple-barrier width | ohlcv | ML-LOGIT-001 |
+
+## Seasonal (2)
+
+| ID | Name | Markets | TF | Entry | Exit | Stop | Data | Code |
+|---|---|---|---|---|---|---|---|---|
+| H58 | Best six months (Hirsch) | equity | 1d | November to April | May to October in cash | none | ohlcv | SEAS-6M-001 |
+| H59 | Turn of the month | equity | 1d | last trading day of the month | after the 3rd trading day of the new month | none | ohlcv | SEAS-TOM-001 |
 

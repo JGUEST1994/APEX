@@ -54,6 +54,10 @@ DEFAULT_UNIVERSE: list[InstrumentSpec] = [
     # US-listed funds of overseas stock markets (developed and emerging; Japan, Germany, UK,
     # Canada, Australia, Brazil), used as a fresh basket no daily idea was first tried on
     *(_eq(s) for s in ["EFA", "EEM", "EWJ", "EWG", "EWU", "EWC", "EWA", "EWZ"]),
+    # asset-class funds for the book ideas that move between shares, bonds, property and
+    # commodities (Dual Momentum, Ivy Portfolio): US bonds (all, 7-10 year), US property,
+    # a commodity basket
+    *(_eq(s) for s in ["AGG", "IEF", "VNQ", "DBC"]),
     _crypto("BTCUSDT", "BTC"), _crypto("ETHUSDT", "ETH"),
     _fut("ES", 0.25, 50.0, 2.50), _fut("MES", 0.25, 5.0, 0.75),
     _fut("NQ", 0.25, 20.0, 2.50), _fut("MNQ", 0.25, 2.0, 0.75),
