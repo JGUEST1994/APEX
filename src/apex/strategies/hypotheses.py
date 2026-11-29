@@ -16,7 +16,7 @@ from dataclasses import dataclass
 CATEGORIES = ("scalping", "momentum", "mean_reversion", "trend_following", "breakout", "vwap",
               "volume_profile", "order_flow", "liquidity_sweep", "market_structure",
               "statistical_arbitrage", "volatility_expansion", "multi_timeframe",
-              "machine_learning")
+              "machine_learning", "seasonal")
 
 
 @dataclass(frozen=True)
@@ -264,6 +264,43 @@ HYPOTHESES: list[Hypothesis] = [
       "volatility barrier is hit first.",
       "walk-forward P(up) > 0.55 (long) / < 0.45 (short)", "probability back inside band",
       "triple-barrier width", "triple-barrier width", "any", implemented="ML-LOGIT-001"),
+    # --- from popular trading books (rules restated in our own words)
+    H("H55", "Double 7s (Connors)", "mean_reversion", "equity", "1d",
+      "Short Term Trading Strategies That Work: in an uptrend a 7-day closing low bounces.",
+      "close > SMA200 and close = lowest close of 7 bars", "close = highest close of 7 bars",
+      "none", "7-bar high close", "trending", implemented="MR-D7-001"),
+    H("H56", "Trend Template (Minervini)", "trend_following", "equity", "1d",
+      "Trade Like a Stock Market Wizard: own only stocks in clean, mature uptrends near "
+      "their yearly highs.", "price > SMA50 > SMA150 > SMA200, SMA200 rising, >=30% above "
+      "52w low, within 25% of 52w high", "close < SMA50", "8% below entry", "none",
+      "trending", implemented="TF-TMPL-001"),
+    H("H57", "Holy Grail pullback (Raschke)", "trend_following", "equity,futures,crypto,forex",
+      "1d", "Street Smarts: in a strong ADX trend the first pullback to the 20 EMA resumes "
+      "the trend.", "ADX > 30, low touched 20 EMA, close > prior high",
+      "stop or target", "pullback low", "prior 20-bar swing high", "trending",
+      implemented="TF-HOLY-001"),
+    H("H58", "Best six months (Hirsch)", "seasonal", "equity", "1d",
+      "Stock Trader's Almanac: shares gain mostly from November to April.",
+      "November to April", "May to October in cash", "none", "none", "any",
+      implemented="SEAS-6M-001"),
+    H("H59", "Turn of the month", "seasonal", "equity", "1d",
+      "Stock Trader's Almanac and academic studies: prices tend to rise over the last "
+      "trading day and first three of a month.", "last trading day of the month",
+      "after the 3rd trading day of the new month", "none", "none", "any",
+      implemented="SEAS-TOM-001"),
+    H("H60", "Parabolic SAR (Wilder)", "trend_following", "equity,futures,crypto,forex", "1d",
+      "New Concepts in Technical Trading Systems: an accelerating trailing stop that "
+      "reverses when hit catches trends.", "price crosses the SAR", "reverse at the SAR",
+      "SAR", "none", "trending", implemented="TF-PSAR-001"),
+    H("H61", "Dual momentum (Antonacci)", "momentum", "equity", "1d",
+      "Dual Momentum Investing: hold the stronger of US and overseas shares while shares "
+      "beat cash, else bonds.", "monthly: best 12-month return of US vs overseas, if US > "
+      "cash", "monthly switch", "switch to bonds", "none", "any", data="multi",
+      implemented="MOM-DUAL-001"),
+    H("H62", "Ivy Portfolio timing (Faber)", "trend_following", "equity", "1d",
+      "The Ivy Portfolio: hold each asset class only while above its 10-month average.",
+      "monthly: close > 10-month SMA per asset", "monthly: close below the average",
+      "none", "none", "any", data="multi", implemented="TF-IVY-001"),
     # --- scalping
     H("H54", "Internal bar strength, fund basket", "mean_reversion", "equity", "1d",
       "H13 on many index and sector funds at once, each at a fixed 1/N share: the bounce "
