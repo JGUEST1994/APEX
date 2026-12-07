@@ -30,7 +30,7 @@
 set -u
 OUT="${OUT:-research-out}"
 END="${END:-$(date -u +%Y-%m-01)}"
-ALL_GROUPS="crypto-1d crypto-1h crypto-5m stocks-1d stocks-5m stocks-15m fx-1h fx-30m"
+ALL_GROUPS="crypto-1d crypto-1h crypto-5m stocks-1d stocks-5m stocks-15m fx-1h fx-30m small-account"
 RESEARCH_GROUPS="${RESEARCH_GROUPS:-$ALL_GROUPS}"
 months_ago() { date -u -d "-$1 months" +%Y-%m-01 2>/dev/null || date -u -v-"$1"m +%Y-%m-01; }
 FLOW_START="${FLOW_START:-$(months_ago 6)}"       # 5-minute bars
@@ -216,6 +216,24 @@ if want fx-30m; then
     tour fx-30m tiingo 30m "$FX_START" 8000 2000 EURUSD GBPUSD
   else
     log "fx-30m skipped: no Tiingo key"
+  fi
+fi
+
+# --- small-account study: leverage, monthly income and drawdowns on a GBP 10,000 account
+# (scripts/small_account.py; research only, needs the Tiingo key for daily history since 2000)
+if want small-account; then
+  if [ -n "${APEX_TIINGO_API_KEY:-}" ]; then
+    GOT=""; for s in SPY QQQ IWM DIA XLB XLE XLF XLI XLK XLP XLU XLV XLY EFA AGG; do
+      ingest_patiently tiingo $s 1d 2000-01-03; done
+    for st in 2000-01-03 2010-01-04; do
+      log "small-account study from $st"
+      echo "----- small-account-$st.txt"
+      python scripts/small_account.py --source tiingo --start $st --end "$END" 2>>"$OUT/run.log" \
+        | tee "$OUT/small-account-$st.txt" || log "small-account study FAILED"
+      echo "----- end"
+    done
+  else
+    log "small-account skipped: no Tiingo key"
   fi
 fi
 
