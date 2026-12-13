@@ -30,7 +30,7 @@
 set -u
 OUT="${OUT:-research-out}"
 END="${END:-$(date -u +%Y-%m-01)}"
-ALL_GROUPS="crypto-1d crypto-1h crypto-5m stocks-1d stocks-5m stocks-15m fx-1h fx-30m"
+ALL_GROUPS="crypto-1d crypto-1h crypto-5m stocks-1d stocks-5m stocks-15m fx-1h fx-30m oil-risk"
 RESEARCH_GROUPS="${RESEARCH_GROUPS:-$ALL_GROUPS}"
 months_ago() { date -u -d "-$1 months" +%Y-%m-01 2>/dev/null || date -u -v-"$1"m +%Y-%m-01; }
 FLOW_START="${FLOW_START:-$(months_ago 6)}"       # 5-minute bars
@@ -216,6 +216,21 @@ if want fx-30m; then
     tour fx-30m tiingo 30m "$FX_START" 8000 2000 EURUSD GBPUSD
   else
     log "fx-30m skipped: no Tiingo key"
+  fi
+fi
+
+# --- oil "risk fund" study: GBP 100 a month into short-oil bets (scripts/oil_risk_fund.py;
+# research only, needs the Tiingo key for daily history since 2006)
+if want oil-risk; then
+  if [ -n "${APEX_TIINGO_API_KEY:-}" ]; then
+    GOT=""; for s in USO SCO SPY; do ingest_patiently tiingo $s 1d 2006-04-10; done
+    log "oil risk-fund study"
+    echo "----- oil-risk-fund.txt"
+    python scripts/oil_risk_fund.py --source tiingo --start 2006-04-10 --end "$END" \
+      2>>"$OUT/run.log" | tee "$OUT/oil-risk-fund.txt" || log "oil risk-fund study FAILED"
+    echo "----- end"
+  else
+    log "oil-risk skipped: no Tiingo key"
   fi
 fi
 
