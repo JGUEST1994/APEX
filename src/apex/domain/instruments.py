@@ -58,6 +58,9 @@ DEFAULT_UNIVERSE: list[InstrumentSpec] = [
     # commodities (Dual Momentum, Ivy Portfolio): US bonds (all, 7-10 year), US property,
     # a commodity basket
     *(_eq(s) for s in ["AGG", "IEF", "VNQ", "DBC"]),
+    # oil funds for the oil risk-fund study (scripts/oil_risk_fund.py): US oil futures fund
+    # and a 2x daily inverse ("short oil") fund
+    *(_eq(s) for s in ["USO", "SCO"]),
     _crypto("BTCUSDT", "BTC"), _crypto("ETHUSDT", "ETH"),
     _fut("ES", 0.25, 50.0, 2.50), _fut("MES", 0.25, 5.0, 0.75),
     _fut("NQ", 0.25, 20.0, 2.50), _fut("MNQ", 0.25, 2.0, 0.75),
