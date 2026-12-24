@@ -37,8 +37,12 @@ def resample_bars(df: pd.DataFrame, source_tf: Timeframe, target_tf: Timeframe,
     grouped = work.groupby(key, sort=True)
     out = grouped.agg(_AGG)
     for c in cols[len(BAR_COLUMNS):]:
-        # a bucket's buy volume is known only if every bar in it has one
-        out[c] = grouped[c].sum(min_count=1).where(grouped[c].count() == grouped.size())
+        # a bucket's optional value is known only if every bar in it has one
+        known = grouped[c].count() == grouped.size()
+        agg = (grouped[c].first() if c == "raw_open" else grouped[c].last()
+               if c == "raw_close" else grouped[c].prod(min_count=1) if c == "split"
+               else grouped[c].sum(min_count=1))
+        out[c] = agg.where(known)
     out["n"] = grouped.size()
     out.index.name = "ts"
     out = out.reset_index()

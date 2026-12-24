@@ -59,26 +59,36 @@ def to_spec(row: Instrument) -> InstrumentSpec:
 
 
 def store_bars(session: Session, instrument_id: int, timeframe: Timeframe, source: str,
-               df: pd.DataFrame, ingestion_run_id: int | None = None) -> int:
-    """Insert bars, ignoring rows that already exist. Returns number of rows inserted."""
+               df: pd.DataFrame, ingestion_run_id: int | None = None, *,
+               replace: bool = False) -> int:
+    """Insert bars, ignoring rows that already exist (``replace``: overwrite them instead,
+    e.g. after a dividend made the source re-adjust its history). Returns the number of
+    rows written."""
     if df.empty:
         return 0
-    has_buy = "buy_volume" in df.columns
+    extra = [c for c in OPTIONAL_COLUMNS if c in df.columns]
     records = [
         {"instrument_id": instrument_id, "timeframe": timeframe.value, "source": source,
-         "ingestion_run_id": ingestion_run_id, "ts": r.ts.to_pydatetime(), "open": r.open,
-         "high": r.high, "low": r.low, "close": r.close, "volume": r.volume,
-         "buy_volume": _opt(r.buy_volume) if has_buy else None}
-        for r in df.itertuples(index=False)
+         "ingestion_run_id": ingestion_run_id, "ts": r["ts"].to_pydatetime(),
+         "open": r["open"], "high": r["high"], "low": r["low"], "close": r["close"],
+         "volume": r["volume"]} | {c: _opt(r[c]) for c in extra}
+        for r in df.to_dict("records")
     ]
     dialect = session.get_bind().dialect.name
     insert = pg_insert if dialect == "postgresql" else sqlite_insert
-    inserted = 0
-    for i in range(0, len(records), 2000):  # stays under SQLite bind-parameter limit
-        stmt = (insert(PriceBar).values(records[i : i + 2000]).on_conflict_do_nothing()
-                .returning(PriceBar.ts))
-        inserted += len(session.execute(stmt).all())
-    return inserted
+    written = 0
+    step = 1000  # stays under SQLite's bind-parameter limit
+    for i in range(0, len(records), step):
+        stmt = insert(PriceBar).values(records[i : i + step])
+        if replace:
+            cols = ["open", "high", "low", "close", "volume", "ingestion_run_id", *extra]
+            stmt = stmt.on_conflict_do_update(
+                index_elements=["instrument_id", "timeframe", "ts", "source"],
+                set_={c: getattr(stmt.excluded, c) for c in cols})
+        else:
+            stmt = stmt.on_conflict_do_nothing()
+        written += len(session.execute(stmt.returning(PriceBar.ts)).all())
+    return written
 
 
 def load_bars(session: Session, instrument_id: int, timeframe: Timeframe, source: str,
@@ -108,6 +118,14 @@ def latest_bar_ts(session: Session, instrument_id: int, timeframe: Timeframe,
                   source: str) -> datetime | None:
     return session.scalar(
         select(func.max(PriceBar.ts)).where(PriceBar.instrument_id == instrument_id,
+                                            PriceBar.timeframe == timeframe.value,
+                                            PriceBar.source == source))
+
+
+def earliest_bar_ts(session: Session, instrument_id: int, timeframe: Timeframe,
+                    source: str) -> datetime | None:
+    return session.scalar(
+        select(func.min(PriceBar.ts)).where(PriceBar.instrument_id == instrument_id,
                                             PriceBar.timeframe == timeframe.value,
                                             PriceBar.source == source))
 

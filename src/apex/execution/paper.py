@@ -2,6 +2,10 @@
 
 A market order accepted on bar t fills at the OPEN of the next bar it sees (latency >= 1
 bar), exactly like the event-driven backtester. There is no code path to a real broker.
+
+Where a bar says what actually traded (``raw_open``, see ``apex.marketdata.base``), orders
+fill at that price rather than at the dividend-adjusted one, and dividends are paid into
+cash for units held when the dividend goes ex.
 """
 
 from __future__ import annotations
@@ -57,6 +61,27 @@ class Portfolio:
         self.units[f.symbol] = new
         self.cash -= f.qty * f.price * m + f.cost
 
+    def dividend(self, symbol: str, per_share: float, spec: InstrumentSpec) -> float:
+        """Pay (or, for a short, charge) a dividend on the units held. It counts towards the
+        open trade's result, like a fill's price change. Returns the cash moved."""
+        units = self.units.get(symbol, 0.0)
+        if not units or not per_share:
+            return 0.0
+        amount = units * per_share * spec.contract_multiplier
+        self.cash += amount
+        self.trade_pnl[symbol] = self.trade_pnl.get(symbol, 0.0) + amount
+        return amount
+
+    def split(self, symbol: str, factor: float) -> float:
+        """Apply a share split (``factor`` new shares per old) to a held position: more units
+        at a proportionally lower average cost, same value. Returns the units added."""
+        units = self.units.get(symbol, 0.0)
+        if not units or not factor or factor == 1:
+            return 0.0
+        self.units[symbol] = units * factor
+        self.avg_cost[symbol] = self.avg_cost[symbol] / factor
+        return units * factor - units
+
     def equity(self, prices: dict[str, float], specs: dict[str, InstrumentSpec]) -> float:
         return self.cash + sum(u * prices[s] * specs[s].contract_multiplier
                                for s, u in self.units.items() if u)
@@ -89,6 +114,13 @@ class PaperBroker:
         o = self.working.pop(coid, None)
         if o:
             o.to(OrderStatus.CANCELLED, "cancelled")
+
+    def split(self, symbol: str, factor: float) -> None:
+        """A split took effect: working orders for the symbol are for split-adjusted units."""
+        for o in self.working.values():
+            if o.symbol == symbol:
+                o.qty *= factor
+                o.filled_qty *= factor
 
     def on_bar_open(self, symbol: str, open_price: float) -> list[Fill]:
         fills = []

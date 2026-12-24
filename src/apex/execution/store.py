@@ -17,7 +17,14 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from apex.core.config import TradingMode
-from apex.db.models import AuditEvent, PaperAccount, PaperFill, PaperOrder, PaperPosition
+from apex.db.models import (
+    AuditEvent,
+    PaperAccount,
+    PaperCashEvent,
+    PaperFill,
+    PaperOrder,
+    PaperPosition,
+)
 from apex.domain.market import Timeframe
 from apex.execution.orders import TERMINAL, Order, OrderStatus
 from apex.execution.paper import Fill, Portfolio
@@ -111,6 +118,9 @@ def reconcile(session: Session, acc: PaperAccount) -> list[str]:
     for f in fills:
         units[f.symbol] = units.get(f.symbol, 0.0) + f.qty
         cash -= f.qty * f.price * specs[f.symbol].contract_multiplier + f.cost
+    for e in _cash_events(session, acc):  # dividends paid, splits applied
+        units[e.symbol] = units.get(e.symbol, 0.0) + e.units_change
+        cash += e.cash
     stored = {p.symbol: p.units for p in session.scalars(
         select(PaperPosition).where(PaperPosition.account_id == acc.id))}
     problems = [f"{s}: ledger {units.get(s, 0.0)} != stored {stored.get(s, 0.0)}"
@@ -123,6 +133,21 @@ def reconcile(session: Session, acc: PaperAccount) -> list[str]:
         if abs(filled - o.filled_qty) > TOL:
             problems.append(f"order {o.client_order_id}: fills {filled} != {o.filled_qty}")
     return problems
+
+
+def _cash_events(session: Session, acc: PaperAccount) -> list[PaperCashEvent]:
+    return list(session.scalars(select(PaperCashEvent).where(PaperCashEvent.account_id == acc.id)
+                                .order_by(PaperCashEvent.id)))
+
+
+def _ledger(session: Session, acc: PaperAccount) -> list:
+    """Fills and cash events in the order they happened: a bar's dividends and splits come
+    before its fills (they belong to whoever held at the previous close)."""
+    fills = session.scalars(select(PaperFill).where(PaperFill.account_id == acc.id)
+                            .order_by(PaperFill.id)).all()
+    rows = [(e.ts, 0, e.id, e) for e in _cash_events(session, acc)]
+    rows += [(f.ts, 1, f.id, f) for f in fills]
+    return [r[-1] for r in sorted(rows, key=lambda r: r[:3])]
 
 
 def _halt(session: Session, acc: PaperAccount, reason: str, now: datetime) -> None:
@@ -153,8 +178,13 @@ def load_trader(session: Session, acc: PaperAccount, now: datetime) -> PaperTrad
         if p.units:
             t.pf.units[p.symbol], t.pf.avg_cost[p.symbol] = p.units, p.avg_cost
     replay = Portfolio(cash=acc.initial_capital)  # open round-trip P&L for the loss streak
-    for f in session.scalars(select(PaperFill).where(PaperFill.account_id == acc.id)
-                             .order_by(PaperFill.id)):
+    for f in _ledger(session, acc):
+        if isinstance(f, PaperCashEvent):
+            if f.kind == "dividend":
+                replay.dividend(f.symbol, f.per_share, specs[f.symbol])
+            elif f.kind == "split":
+                replay.split(f.symbol, f.per_share)
+            continue
         replay.apply(Fill(f.client_order_id, f.symbol, f.qty, f.price, f.cost),
                      specs[f.symbol])
     t.pf.trade_pnl = replay.trade_pnl
@@ -176,7 +206,12 @@ def load_trader(session: Session, acc: PaperAccount, now: datetime) -> PaperTrad
     return t
 
 
-def _save_bar(session: Session, acc: PaperAccount, t: PaperTrader, fills, ts) -> None:  # noqa: ANN001
+def _save_bar(session: Session, acc: PaperAccount, t: PaperTrader, fills, ts,  # noqa: ANN001
+              now: datetime | None = None) -> None:
+    for e in t.cash_events:
+        session.add(PaperCashEvent(account_id=acc.id, symbol=e.symbol, kind=e.kind, ts=e.ts,
+                                   units=e.units, per_share=e.per_share, cash=e.cash,
+                                   units_change=e.units_change))
     for f in fills:
         session.add(PaperFill(account_id=acc.id, client_order_id=f.client_order_id,
                               symbol=f.symbol, qty=f.qty, price=f.price, cost=f.cost, ts=ts))
@@ -188,10 +223,11 @@ def _save_bar(session: Session, acc: PaperAccount, t: PaperTrader, fills, ts) ->
             session.add(PaperOrder(account_id=acc.id, client_order_id=coid, symbol=o.symbol,
                                    qty=o.qty, stop_price=o.stop_price, status=o.status.value,
                                    filled_qty=o.filled_qty, avg_price=o.avg_price,
-                                   reason=o.reason, signal_ts=ts))
-        elif row.status != o.status.value or row.filled_qty != o.filled_qty:
-            row.status, row.filled_qty, row.avg_price = (o.status.value, o.filled_qty,
-                                                         o.avg_price)
+                                   reason=o.reason, signal_ts=ts, created_at=now))
+        elif (row.status != o.status.value or row.filled_qty != o.filled_qty
+              or row.qty != o.qty):  # a split rescales a working order
+            row.status, row.filled_qty, row.avg_price, row.qty = (o.status.value, o.filled_qty,
+                                                                  o.avg_price, o.qty)
     positions = {p.symbol: p for p in session.scalars(
         select(PaperPosition).where(PaperPosition.account_id == acc.id))}
     for sym, units in t.pf.units.items():
@@ -242,7 +278,7 @@ def run_account(session: Session, name: str, *, now: datetime,
         batch = {r["symbol"]: {k: v for k, v in r.items() if k != "symbol"}
                  for r in group.to_dict("records")}
         fills = t.on_bars(batch)
-        _save_bar(session, acc, t, fills, ts)
+        _save_bar(session, acc, t, fills, ts, now)
         session.commit()
         n += 1
     prices = t.last_prices()

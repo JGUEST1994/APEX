@@ -88,7 +88,10 @@ def _versus(bars: pd.DataFrame, fills: list[PaperFill], bt_position: pd.Series,
             bt_return: float, since: datetime | None = None) -> dict:
     ts = pd.DatetimeIndex(bars["ts"])
     per_bar = pd.Series(0.0, index=ts)
-    opens = pd.Series(bars["open"].to_numpy(), index=ts)
+    opens = bars["open"]
+    if "raw_open" in bars.columns:  # paper fills at what actually traded, where known
+        opens = bars["raw_open"].where(bars["raw_open"] > 0, bars["open"])
+    opens = pd.Series(opens.to_numpy(), index=ts)
     gaps = []
     for f in fills:
         per_bar[pd.Timestamp(f.ts)] += f.qty

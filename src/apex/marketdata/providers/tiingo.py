@@ -8,7 +8,11 @@ and is never put into error messages. Read-only.
 
 - US stocks/ETFs: daily bars from ``/tiingo/daily/<ticker>/prices``, split- and
   dividend-adjusted (``adjOpen`` ...), stamped 00:00 UTC of the trading day like every
-  other APEX daily bar.
+  other APEX daily bar. Each bar also keeps what actually traded (``raw_open``,
+  ``raw_close``) and any dividend (``divCash``) or split (``splitFactor``) that day, so the
+  paper trader fills at real prices and pays dividends in. Tiingo re-adjusts every older
+  price after each dividend, so ``update_bars`` downloads the whole history again when one
+  arrives (see ``apex.marketdata.ingest``).
 - Forex: 1m to 1h bars from ``/tiingo/fx/<pair>/prices`` (Tiingo marks this API beta;
   history from about 2020; no volume, stored as 0). Make daily FX bars with
   ``apex resample`` so they follow APEX's FX session calendar.
@@ -70,7 +74,11 @@ class TiingoProvider(MarketDataProvider):
                                "high": [r["adjHigh"] for r in rows],
                                "low": [r["adjLow"] for r in rows],
                                "close": [r["adjClose"] for r in rows],
-                               "volume": [r.get("adjVolume", 0.0) for r in rows]})
+                               "volume": [r.get("adjVolume", 0.0) for r in rows],
+                               "raw_open": [r.get("open") for r in rows],
+                               "raw_close": [r.get("close") for r in rows],
+                               "dividend": [r.get("divCash", 0.0) or 0.0 for r in rows],
+                               "split": [r.get("splitFactor", 1.0) or 1.0 for r in rows]})
             if not df.empty:
                 df["ts"] = pd.to_datetime(df["ts"], utc=True).dt.normalize()
             return df

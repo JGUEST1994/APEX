@@ -3,6 +3,12 @@
 ``PaperTrader.on_bar`` is called once per completed bar, in order. It only ever sees bars
 up to the current one (the strategy is re-run on that history), so replaying stored bars
 through it is the same code path a live paper feed uses.
+
+Money and signals use different prices. The strategy sees the bars as stored (for stocks
+and funds, dividend-adjusted, like the backtester). Fills, position values and sizing use
+what actually traded (``raw_open`` / ``raw_close``) where the bar has it, and a dividend
+or split on a held instrument is applied before that bar's fills, since whoever held it at
+the previous close is the one paid.
 """
 
 from __future__ import annotations
@@ -24,10 +30,28 @@ from apex.strategies.base import Strategy
 from apex.strategies.multi import MultiStrategy, align
 
 
+def money_price(bar: dict, field: str) -> float:
+    """The price that actually traded (``raw_open`` / ``raw_close``) if the bar has one,
+    else the stored ``open`` / ``close``."""
+    raw = bar.get(f"raw_{field}")
+    return float(raw) if raw is not None and raw == raw and raw > 0 else float(bar[field])
+
+
+@dataclass
+class CashEvent:
+    symbol: str
+    kind: str  # dividend | split
+    ts: datetime
+    units: float
+    per_share: float
+    cash: float = 0.0
+    units_change: float = 0.0
+
+
 @dataclass
 class Event:
     ts: datetime
-    kind: str  # fill | refused | kill_switch
+    kind: str  # fill | refused | kill_switch | dividend | split
     detail: dict = field(default_factory=dict)
 
 
@@ -64,6 +88,7 @@ class PaperTrader:
         self.rebalance_band = rebalance_band  # multi: skip leg changes under this fraction
         self.hist: dict[str, list[dict]] = {s: [] for s in self.specs}
         self.events: list[Event] = []
+        self.cash_events: list[CashEvent] = []  # dividends/splits of the last on_bars call
         self.peak = self.day_start = initial_capital
         self.day: object = None
 
@@ -78,7 +103,7 @@ class PaperTrader:
 
     # -- helpers
     def last_prices(self) -> dict[str, float]:
-        return {s: h[-1]["close"] for s, h in self.hist.items() if h}
+        return {s: money_price(h[-1], "close") for s, h in self.hist.items() if h}
 
     def _account(self) -> AccountState:
         prices = self.last_prices()
@@ -137,8 +162,11 @@ class PaperTrader:
         syms = sorted(bars)
         ts = bars[syms[0]]["ts"]
         fills = []
+        self.cash_events = []
+        for sym in syms:  # held at the previous close: paid, or split, before any fill
+            self._corporate_actions(sym, bars[sym], ts)
         for sym in syms:  # orders from the previous bar fill at this bar's open
-            for f in self.broker.on_bar_open(sym, bars[sym]["open"]):
+            for f in self.broker.on_bar_open(sym, money_price(bars[sym], "open")):
                 self.pf.apply(f, self.specs[sym])
                 fills.append(f)
                 self.events.append(Event(ts, "fill", {"symbol": sym, "qty": f.qty,
@@ -163,6 +191,24 @@ class PaperTrader:
                 self._trade(sym, bars[sym], acct, ts, data_stale)
         return fills
 
+    def _corporate_actions(self, sym: str, bar: dict, ts: datetime) -> None:
+        held = self.pf.units.get(sym, 0.0)
+        factor = bar.get("split")
+        if factor is not None and factor == factor and factor > 0 and factor != 1:
+            if held:
+                added = self.pf.split(sym, float(factor))
+                self.cash_events.append(CashEvent(sym, "split", ts, held, float(factor),
+                                                  units_change=added))
+                self.events.append(Event(ts, "split", {"symbol": sym, "factor": factor}))
+            self.broker.split(sym, float(factor))
+        div = bar.get("dividend")
+        held = self.pf.units.get(sym, 0.0)
+        if held and div is not None and div == div and div > 0:
+            cash = self.pf.dividend(sym, float(div), self.specs[sym])
+            self.cash_events.append(CashEvent(sym, "dividend", ts, held, float(div), cash))
+            self.events.append(Event(ts, "dividend", {"symbol": sym, "per_share": div,
+                                                      "cash": cash}))
+
     def _stop_dist(self, df: pd.DataFrame, close: float) -> float:
         atr = ind.atr(df, 14).iloc[-1]
         return self.stop_atr * (atr if atr == atr else close * 0.02)
@@ -176,11 +222,12 @@ class PaperTrader:
         for sym in self.legs:
             spec, bar = self.specs[sym], bars[sym]
             weight = 0.0 if self.risk.kill.engaged else float(np.nan_to_num(w.get(sym, 0.0)))
-            stop_dist = self._stop_dist(frames[sym], bar["close"])
+            px = money_price(bar, "close")
+            stop_dist = self._stop_dist(frames[sym], bar["close"]) * px / bar["close"]
             m = spec.contract_multiplier
-            target_units = weight * acct.equity / (bar["close"] * m)
+            target_units = weight * acct.equity / (px * m)
             # the same caps as single-instrument sizing, applied to the leg's weight
-            cap = abs(self._size(spec, 1.0, bar["close"], stop_dist, acct.equity))
+            cap = abs(self._size(spec, 1.0, px, stop_dist, acct.equity))
             units = min(abs(target_units), cap)
             want = math.copysign(math.floor(units / spec.lot_size) * spec.lot_size, weight)
             have = self.pf.units.get(sym, 0.0)
@@ -196,8 +243,9 @@ class PaperTrader:
         target = float(self.strategy.target_position(df, self.params).iloc[-1])
         if self.risk.kill.engaged:
             target = 0.0  # flatten; the risk service only lets reducing orders through
-        stop_dist = self._stop_dist(df, bar["close"])
-        want = self._size(spec, target, bar["close"], stop_dist, acct.equity)
+        px = money_price(bar, "close")
+        stop_dist = self._stop_dist(df, bar["close"]) * px / bar["close"]
+        want = self._size(spec, target, px, stop_dist, acct.equity)
         self._rebalance(sym, bar, want, stop_dist, acct, ts, data_stale)
 
     def _rebalance(self, sym: str, bar: dict, want: float, stop_dist: float,
@@ -207,16 +255,17 @@ class PaperTrader:
         qty = want - have
         if abs(qty) < spec.lot_size / 2:
             return
-        stop = bar["close"] - math.copysign(stop_dist, want) if want else None
+        px = money_price(bar, "close")
+        stop = px - math.copysign(stop_dist, want) if want else None
         coid = client_order_id(self.strategy.meta.key, sym, ts, self.account)
         m = spec.contract_multiplier
         if have and (want == 0 or (want > 0) != (have > 0)):
             # Exit or reversal: close first as its own (always-allowed) reducing order, so
             # a refused new entry can never leave the old position open.
-            self._submit(OrderIntent(coid + "-x", sym, -have, bar["close"], m, None), acct,
+            self._submit(OrderIntent(coid + "-x", sym, -have, px, m, None), acct,
                          ts, data_stale)
             if not want:
                 return
             acct.positions[sym] = 0.0
             qty = want
-        self._submit(OrderIntent(coid, sym, qty, bar["close"], m, stop), acct, ts, data_stale)
+        self._submit(OrderIntent(coid, sym, qty, px, m, stop), acct, ts, data_stale)

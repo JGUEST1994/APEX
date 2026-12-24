@@ -14,6 +14,12 @@ A record is ready when all of these hold:
 - the paper-vs-backtest report says paper and backtest agree (for an account created with
   ``start_now``, on the bars after its start only).
 
+It also flags back-dated fills (a warning, not a stop): orders decided only after the
+market had already opened at the price they were filled at, because the computer running
+APEX was off or asleep and caught up later. A real broker could not have filled those, so
+many of them make the record less like real trading. Orders made before APEX recorded when
+each was decided count as unknown.
+
 The record also lists any safety limit the account was given that differs from the standard
 (``paper-create --limit``), so whoever reads it can see what the practice run was allowed.
 
@@ -24,18 +30,59 @@ after the account was created, so it would block the record from the start.
 
 from __future__ import annotations
 
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime, time, timedelta
+from zoneinfo import ZoneInfo
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from apex.db.models import AuditEvent, PaperAccount
+from apex.db.models import AuditEvent, PaperAccount, PaperFill, PaperOrder
+from apex.domain.market import AssetClass, Timeframe
 from apex.execution.consistency import compare
+from apex.marketdata.repository import get_instrument
 from apex.risk.limits import RiskLimits
 
 MIN_DAYS = 30
 STALE_DAYS = 4  # a long weekend of closed markets is fine; a week is not
 PROBLEM_ACTIONS = ("kill_switch.engage", "paper_account.halt")
+
+
+NEW_YORK = ZoneInfo("America/New_York")
+US_OPEN = time(9, 30)
+
+
+def market_open(ts: datetime, asset_class: str, timeframe: str) -> datetime:
+    """When the price a fill on bar ``ts`` used was first available: 09:30 New York time for
+    a daily US stock or fund bar (stamped 00:00 UTC of the trading day), else the bar's open
+    time itself."""
+    if asset_class == AssetClass.EQUITY.value and timeframe == Timeframe.D1.value:
+        return datetime.combine(ts.astimezone(UTC).date(), US_OPEN, NEW_YORK).astimezone(UTC)
+    return ts
+
+
+def late_fills(session: Session, acc: PaperAccount) -> dict:
+    """Count the account's own fills whose order was decided after the market opened."""
+    since = acc.starts_after or acc.created_at
+    decided = {o.client_order_id: o.created_at for o in session.scalars(
+        select(PaperOrder).where(PaperOrder.account_id == acc.id))}
+    kinds: dict[str, str] = {}
+    late, unknown, checked, examples = 0, 0, 0, []
+    for f in session.scalars(select(PaperFill).where(PaperFill.account_id == acc.id,
+                                                     PaperFill.ts > since)
+                             .order_by(PaperFill.id)):
+        at = decided.get(f.client_order_id)
+        if at is None:
+            unknown += 1
+            continue
+        if f.symbol not in kinds:
+            kinds[f.symbol] = get_instrument(session, f.symbol).asset_class
+        checked += 1
+        if at > market_open(f.ts, kinds[f.symbol], acc.timeframe):
+            late += 1
+            if len(examples) < 10:
+                examples.append({"symbol": f.symbol, "filled_bar": f.ts.isoformat(),
+                                 "decided": at.isoformat()})
+    return {"late": late, "checked": checked, "unknown": unknown, "examples": examples}
 
 
 def record(session: Session, name: str, now: datetime | None = None) -> dict:
@@ -52,6 +99,12 @@ def record(session: Session, name: str, now: datetime | None = None) -> dict:
     stale = last is None or now - last > timedelta(days=STALE_DAYS)
     running = acc.status == "running" and not acc.kill_engaged and not stale
     cons = compare(session, name)
+    late = late_fills(session, acc)
+    warnings = []
+    if late["late"]:
+        warnings.append(f"{late['late']} of {late['checked']} fills were back-dated: the order "
+                        "was only decided after the market had opened (APEX was not running "
+                        "in time), so a real broker could not have filled it at that price")
 
     reasons = []
     if days < MIN_DAYS:
@@ -81,5 +134,6 @@ def record(session: Session, name: str, now: datetime | None = None) -> dict:
         "direction_agreement": cons.get("direction_agreement"),
         "limits_changed": {k: {"standard": a, "account": b} for k, (a, b) in
                            RiskLimits(**acc.limits).differences().items()},
+        "late_fills": late, "warnings": warnings,
         "ready": not reasons, "reasons": reasons,
     }
