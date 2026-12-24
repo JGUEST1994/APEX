@@ -1,0 +1,268 @@
+{
+ "prices_to": "2026-12-23",
+ "run_at": "2026-12-24T11:12:06.035965+00:00",
+ "code": "05d4c343da6767e2d4c61be3a9006709b32246cb",
+ "simulated": true,
+ "problems": [],
+ "standings": [
+  {
+   "id": "dip-us13",
+   "name": "Dip-buyer, 13 US funds",
+   "why": "Passed on history; the practice run's idea",
+   "joined": "2026-12-24",
+   "days": 0,
+   "decisions": 1,
+   "decisions_changed_by_later_prices": 0,
+   "holding_now": {
+    "XLV": 0.07692308
+   },
+   "fading": {
+    "level": "too_early",
+    "days": 0,
+    "total_return": 0.0,
+    "expected_return": 0.0,
+    "score": null,
+    "watch_line": null,
+    "alarm_line": null,
+    "note": "needs 20 days of new results, has 0"
+   },
+   "second_calculator": "agrees",
+   "trades_checked": 13217
+  },
+  {
+   "id": "dip-qqq-spy",
+   "name": "Dip-buyer, Nasdaq + S&P 500",
+   "why": "Passed on history",
+   "joined": "2026-12-24",
+   "days": 0,
+   "decisions": 1,
+   "decisions_changed_by_later_prices": 0,
+   "holding_now": {},
+   "fading": {
+    "level": "too_early",
+    "days": 0,
+    "total_return": 0.0,
+    "expected_return": 0.0,
+    "score": null,
+    "watch_line": null,
+    "alarm_line": null,
+    "note": "needs 20 days of new results, has 0"
+   },
+   "second_calculator": "agrees",
+   "trades_checked": 1350
+  },
+  {
+   "id": "dip-overseas8",
+   "name": "Dip-buyer, 8 overseas funds",
+   "why": "Failed on history; kept to see if the idea is US-only",
+   "joined": "2026-12-24",
+   "days": 0,
+   "decisions": 1,
+   "decisions_changed_by_later_prices": 0,
+   "holding_now": {},
+   "fading": {
+    "level": "too_early",
+    "days": 0,
+    "total_return": 0.0,
+    "expected_return": 0.0,
+    "score": null,
+    "watch_line": null,
+    "alarm_line": null,
+    "note": "needs 20 days of new results, has 0"
+   },
+   "second_calculator": "agrees",
+   "trades_checked": 8233
+  },
+  {
+   "id": "trend-us13",
+   "name": "Monthly trend, 13 US funds",
+   "why": "Passed on history",
+   "joined": "2026-12-24",
+   "days": 0,
+   "decisions": 1,
+   "decisions_changed_by_later_prices": 0,
+   "holding_now": {
+    "SPY": 0.07692308,
+    "DIA": 0.07692308,
+    "XLB": 0.07692308,
+    "XLE": 0.07692308,
+    "XLF": 0.07692308,
+    "XLP": 0.07692308,
+    "XLU": 0.07692308,
+    "XLV": 0.07692308,
+    "XLY": 0.07692308
+   },
+   "fading": {
+    "level": "too_early",
+    "days": 0,
+    "total_return": 0.0,
+    "expected_return": 0.0,
+    "score": null,
+    "watch_line": null,
+    "alarm_line": null,
+    "note": "needs 20 days of new results, has 0"
+   },
+   "second_calculator": "agrees",
+   "trades_checked": 891
+  },
+  {
+   "id": "trend-3",
+   "name": "Monthly trend, US + overseas + bonds",
+   "why": "Just missed (94.9%, needs 95%)",
+   "joined": "2026-12-24",
+   "days": 0,
+   "decisions": 1,
+   "decisions_changed_by_later_prices": 0,
+   "holding_now": {
+    "SPY": 0.33333333
+   },
+   "fading": {
+    "level": "too_early",
+    "days": 0,
+    "total_return": 0.0,
+    "expected_return": 0.0,
+    "score": null,
+    "watch_line": null,
+    "alarm_line": null,
+    "note": "needs 20 days of new results, has 0"
+   },
+   "second_calculator": "agrees",
+   "trades_checked": 109
+  },
+  {
+   "id": "trend-5",
+   "name": "Monthly trend, five asset types",
+   "why": "Near miss (85%); the book's own version",
+   "joined": "2026-12-24",
+   "days": 0,
+   "decisions": 1,
+   "decisions_changed_by_later_prices": 0,
+   "holding_now": {
+    "SPY": 0.2,
+    "VNQ": 0.2,
+    "DBC": 0.2
+   },
+   "fading": {
+    "level": "too_early",
+    "days": 0,
+    "total_return": 0.0,
+    "expected_return": 0.0,
+    "score": null,
+    "watch_line": null,
+    "alarm_line": null,
+    "note": "needs 20 days of new results, has 0"
+   },
+   "second_calculator": "agrees",
+   "trades_checked": 289
+  },
+  {
+   "id": "dual-momentum",
+   "name": "Dual momentum",
+   "why": "Near miss: too few trades and too big a drop",
+   "joined": "2026-12-24",
+   "days": 0,
+   "decisions": 1,
+   "decisions_changed_by_later_prices": 0,
+   "holding_now": {
+    "EFA": 1.0
+   },
+   "fading": {
+    "level": "too_early",
+    "days": 0,
+    "total_return": 0.0,
+    "expected_return": 0.0,
+    "score": null,
+    "watch_line": null,
+    "alarm_line": null,
+    "note": "needs 20 days of new results, has 0"
+   },
+   "second_calculator": "not covered"
+  },
+  {
+   "id": "high52-spy",
+   "name": "Buy near the 52-week high, S&P 500",
+   "why": "Near miss: too few trades",
+   "joined": "2026-12-24",
+   "days": 0,
+   "decisions": 1,
+   "decisions_changed_by_later_prices": 0,
+   "holding_now": {},
+   "fading": {
+    "level": "too_early",
+    "days": 0,
+    "total_return": 0.0,
+    "expected_return": 0.0,
+    "score": null,
+    "watch_line": null,
+    "alarm_line": null,
+    "note": "needs 20 days of new results, has 0"
+   },
+   "second_calculator": "not covered"
+  },
+  {
+   "id": "dip-spy",
+   "name": "Dip-buyer, S&P 500 only",
+   "why": "Near miss: fell too far",
+   "joined": "2026-12-24",
+   "days": 0,
+   "decisions": 1,
+   "decisions_changed_by_later_prices": 0,
+   "holding_now": {},
+   "fading": {
+    "level": "too_early",
+    "days": 0,
+    "total_return": 0.0,
+    "expected_return": 0.0,
+    "score": null,
+    "watch_line": null,
+    "alarm_line": null,
+    "note": "needs 20 days of new results, has 0"
+   },
+   "second_calculator": "agrees",
+   "trades_checked": 606
+  },
+  {
+   "id": "dip-qqq",
+   "name": "Dip-buyer, Nasdaq only",
+   "why": "Near miss: fell too far",
+   "joined": "2026-12-24",
+   "days": 0,
+   "decisions": 1,
+   "decisions_changed_by_later_prices": 0,
+   "holding_now": {},
+   "fading": {
+    "level": "too_early",
+    "days": 0,
+    "total_return": 0.0,
+    "expected_return": 0.0,
+    "score": null,
+    "watch_line": null,
+    "alarm_line": null,
+    "note": "needs 20 days of new results, has 0"
+   },
+   "second_calculator": "agrees",
+   "trades_checked": 602
+  },
+  {
+   "id": "down-days-aapl",
+   "name": "Three down days, Apple",
+   "why": "Passed on history but we think by luck; the league will show",
+   "joined": "2026-12-24",
+   "days": 0,
+   "decisions": 1,
+   "decisions_changed_by_later_prices": 0,
+   "holding_now": {},
+   "fading": {
+    "level": "too_early",
+    "days": 0,
+    "total_return": 0.0,
+    "expected_return": 0.0,
+    "score": null,
+    "watch_line": null,
+    "alarm_line": null,
+    "note": "needs 20 days of new results, has 0"
+   },
+   "second_calculator": "not covered"
+  }
+ ]
+}
