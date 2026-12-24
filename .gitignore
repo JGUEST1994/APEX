@@ -12,3 +12,4 @@ build/
 dist/
 jobs.json
 backups/
+watch-state.json

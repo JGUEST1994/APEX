@@ -55,6 +55,11 @@ class Settings(BaseSettings):
     # FastAPI's /docs and /redoc pages load scripts from a public CDN; off unless asked for.
     api_docs: bool = False
 
+    # Optional phone alerts (`apex watch`). The topic works like a password: keep it private.
+    ntfy_topic: SecretStr | None = None
+    ntfy_server: str = "https://ntfy.sh"
+    timezone: str = "Europe/London"  # for quiet hours and the times shown in alerts
+
     # Optional external AI; "none" means fully disabled. Core never depends on it.
     ai_provider: str = "none"
     ai_api_key: SecretStr | None = None
