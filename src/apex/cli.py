@@ -356,6 +356,11 @@ def main(argv: list[str] | None = None) -> int:
                         "and run one example backtest")
     qs.add_argument("--provider", choices=PROVIDERS, default="coinbase")
     qs.add_argument("--symbol", default="BTCUSDT")
+    lr = sub.add_parser("league-run", help="shadow league: write down each frozen idea's "
+                        "decision for tomorrow and score the earlier ones (pretend money)")
+    lr.add_argument("--data", required=True, help="folder that keeps the league's record")
+    lr.add_argument("--provider", choices=PROVIDERS, default="alpaca")
+    lr.add_argument("--csv-root", default="data/csv")
     sv = sub.add_parser("serve", help="run the API server")
     sv.add_argument("--host", default="127.0.0.1")
     sv.add_argument("--port", type=int, default=8000)
@@ -421,6 +426,21 @@ def main(argv: list[str] | None = None) -> int:
 
         print(to_markdown())
         return 0
+    if args.cmd == "league-run":
+        from datetime import timedelta
+
+        from apex.domain.instruments import by_symbol
+        from apex.domain.market import Timeframe
+        from apex.league.run import HISTORY_START, run
+
+        provider = make_provider(args.provider, settings, args.csv_root)
+        now = datetime.now(UTC)
+        # Alpaca's free plan refuses consolidated prices less than 15 minutes old
+        rep = run(Path(args.data), lambda s: provider.fetch_bars(
+            by_symbol()[s], Timeframe.D1, HISTORY_START, now - timedelta(minutes=20)), now)
+        print((Path(args.data) / "REPORT.md").read_text(encoding="utf-8"))
+        print(f"{rep.written} new decision(s) written down")
+        return 0 if rep.ok else 1
     if args.cmd == "serve":
         import uvicorn
 

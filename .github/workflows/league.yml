@@ -1,0 +1,78 @@
+name: shadow-league
+# Every weekday evening after the US close: writes down what each frozen idea wants to hold
+# tomorrow, and scores the earlier decisions on prices nobody had seen when they were made.
+# Research only: pretend money, no orders, no accounts. The record is kept on the
+# league-data branch (decisions and results only, never the provider's prices).
+on:
+  schedule:
+    - cron: "30 22 * * 1-5"
+    # second chance before the next opening bell; does nothing if the first run worked
+    - cron: "15 7 * * 2-6"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: shadow-league
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      APEX_DATABASE_URL: sqlite:///league.db
+      APEX_TRADING_MODE: research
+      APEX_ALPACA_KEY_ID: ${{ secrets.APEX_ALPACA_KEY_ID }}
+      APEX_ALPACA_SECRET_KEY: ${{ secrets.APEX_ALPACA_SECRET_KEY }}
+      # consolidated prices from every exchange, free once they are 15 minutes old: a dip's
+      # high and low must be the whole market's, not one small exchange's
+      APEX_ALPACA_FEED: sip
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e .
+      - name: Get the record so far
+        run: |
+          mkdir -p league-data
+          if git fetch --depth 1 origin league-data; then
+            git archive FETCH_HEAD | tar -x -C league-data
+          elif git ls-remote --exit-code --heads origin league-data; then
+            echo "the record exists but could not be read"; exit 1
+          fi
+      - run: apex league-run --data league-data
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: league-data
+          path: league-data/
+          retention-days: 7
+
+  keep:
+    # the only job allowed to write, and it runs none of the project's code
+    needs: run
+    if: always() && needs.run.result != 'cancelled' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: league-data
+          path: new
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git fetch --depth 1 origin league-data; then
+            git checkout -B league-data FETCH_HEAD
+            # the record may only grow: every line already kept must still be there, in order
+            head -c "$(stat -c %s decisions.jsonl)" new/decisions.jsonl | cmp - decisions.jsonl
+          else
+            git checkout --orphan league-data && git rm -rfq .
+          fi
+          cp new/decisions.jsonl new/standings.json new/REPORT.md .
+          git add decisions.jsonl standings.json REPORT.md
+          git diff --cached --quiet || { git commit -qm "League: $(date -u +%F)" && git push origin league-data; }

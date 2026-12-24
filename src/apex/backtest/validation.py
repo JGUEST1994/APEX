@@ -23,6 +23,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
+from apex.backtest.benchmark import holding_returns, net_invested
 from apex.backtest.engine import BacktestConfig, BacktestResult, run_backtest
 from apex.domain.market import InstrumentSpec
 from apex.strategies.base import Strategy
@@ -191,8 +192,9 @@ class WalkForwardResult:
     n_trials: int
     trial_sharpes: list[float] = field(default_factory=list)
     summary: dict = field(default_factory=dict)
-    # simply holding the market over the same unseen stretches (single markets only)
+    # simply holding the market (or every leg in equal parts) over the same unseen stretches
     buy_hold_returns: pd.Series | None = None
+    avg_invested: float | None = None  # average net share of the account in the market
 
 
 def param_grid(grid: dict[str, list]) -> list[dict]:
@@ -289,7 +291,7 @@ def walk_forward(bars: Bars, strategy: Strategy, spec: Spec,
     combos = [strategy.params(c) for c in param_grid(grid)]
     bars = _prepare(bars, strategy)
     n, ts = _nrows(bars), _ts(bars)
-    folds, oos_parts, trial_sharpes, hold_parts = [], [], [], []
+    folds, oos_parts, trial_sharpes, hold_parts, invested = [], [], [], [], []
     signals: dict[str, pd.Series | pd.DataFrame] = {}  # per settings, worked out once
     start = train_bars
     while start + test_bars <= n:
@@ -315,10 +317,10 @@ def walk_forward(bars: Bars, strategy: Strategy, spec: Spec,
         res, eq = _window(bars, strategy, spec, best, cfg, signals[key], start,
                           start + test_bars)
         oos_parts.append(eq.pct_change().fillna(0.0))
-        if not isinstance(bars, dict):  # a benchmark for single markets: buy and hold
-            close = bars["close"].iloc[start:start + test_bars]
-            hold_parts.append(pd.Series(close.to_numpy(float), index=pd.DatetimeIndex(
-                ts.iloc[start:start + test_bars])).pct_change().fillna(0.0))
+        # benchmark: simply holding, and holding with the same money in the market
+        hold_parts.append(holding_returns(_slice(bars, start, start + test_bars)))
+        invested.append(net_invested(
+            signals[key].iloc[start:start + test_bars - cfg.latency_bars], cfg.leverage))
         folds.append(Fold(ts.iloc[tr_lo], ts.iloc[start],
                           ts.iloc[start + test_bars - 1], best,
                           scored[best_i] if scored else math.nan,
@@ -332,7 +334,8 @@ def walk_forward(bars: Bars, strategy: Strategy, spec: Spec,
     # settings each stretch picked, so stretches are not separate tries.
     wf = WalkForwardResult(folds, oos, n_trials=len(combos),
                            trial_sharpes=trial_sharpes,
-                           buy_hold_returns=pd.concat(hold_parts) if hold_parts else None)
+                           buy_hold_returns=pd.concat(hold_parts),
+                           avg_invested=float(np.mean(np.concatenate(invested))))
     wf.summary = summarise_walk_forward(wf)
     return wf
 
@@ -351,6 +354,8 @@ def summarise_walk_forward(wf: WalkForwardResult) -> dict:
     dsr = deflated_sharpe(oos, max(wf.n_trials, 1))
     hold = wf.buy_hold_returns
     held = (1 + hold).cumprod() if hold is not None and len(hold) else None
+    same = ((1 + hold * wf.avg_invested).cumprod()
+            if held is not None and wf.avg_invested is not None else None)
     return {
         "folds": len(wf.folds), "n_trials": wf.n_trials, "trials_per": "setting",
         "oos_total_return": float(eq.iloc[-1] - 1) if len(eq) else None,
@@ -358,6 +363,8 @@ def summarise_walk_forward(wf: WalkForwardResult) -> dict:
         "oos_buy_hold_return": float(held.iloc[-1] - 1) if held is not None else None,
         "oos_buy_hold_max_drawdown": (float((held / held.cummax() - 1).min())
                                       if held is not None else None),
+        "avg_invested": wf.avg_invested,
+        "oos_same_money_return": float(same.iloc[-1] - 1) if same is not None else None,
         "pct_profitable_folds": float(np.mean([r > 0 for r in tr])),
         "mean_is_sharpe": float(np.mean(is_scores)) if is_scores else None,
         "mean_oos_sharpe": float(np.mean(oos_sharpes)) if oos_sharpes else None,

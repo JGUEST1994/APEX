@@ -1,0 +1,16 @@
+{
+  "about": "Frozen on the day they join. Never edit an entry's rules or markets: retire it (add \"retired\": \"YYYY-MM-DD\") and add a new one with a new id.",
+  "entrants": [
+    {"id": "dip-us13", "joined": "2026-12-24", "strategy": "MR-IBS-BASKET-001", "version": "1.0.0", "params": {"threshold": 0.2, "max_bars": 5, "gross": 1.0}, "markets": ["SPY", "QQQ", "IWM", "DIA", "XLB", "XLE", "XLF", "XLI", "XLK", "XLP", "XLU", "XLV", "XLY"], "name": "Dip-buyer, 13 US funds", "why": "Passed on history; the practice run's idea"},
+    {"id": "dip-qqq-spy", "joined": "2026-12-24", "strategy": "MR-IBS-BASKET-001", "version": "1.0.0", "params": {"threshold": 0.2, "max_bars": 5, "gross": 1.0}, "markets": ["QQQ", "SPY"], "name": "Dip-buyer, Nasdaq + S&P 500", "why": "Passed on history"},
+    {"id": "dip-overseas8", "joined": "2026-12-24", "strategy": "MR-IBS-BASKET-001", "version": "1.0.0", "params": {"threshold": 0.2, "max_bars": 5, "gross": 1.0}, "markets": ["EFA", "EEM", "EWJ", "EWG", "EWU", "EWC", "EWA", "EWZ"], "name": "Dip-buyer, 8 overseas funds", "why": "Failed on history; kept to see if the idea is US-only"},
+    {"id": "trend-us13", "joined": "2026-12-24", "strategy": "TF-IVY-001", "version": "1.0.0", "params": {"sma": 210, "gross": 1.0}, "markets": ["SPY", "QQQ", "IWM", "DIA", "XLB", "XLE", "XLF", "XLI", "XLK", "XLP", "XLU", "XLV", "XLY"], "name": "Monthly trend, 13 US funds", "why": "Passed on history"},
+    {"id": "trend-3", "joined": "2026-12-24", "strategy": "TF-IVY-001", "version": "1.0.0", "params": {"sma": 210, "gross": 1.0}, "markets": ["SPY", "EFA", "AGG"], "name": "Monthly trend, US + overseas + bonds", "why": "Just missed (94.9%, needs 95%)"},
+    {"id": "trend-5", "joined": "2026-12-24", "strategy": "TF-IVY-001", "version": "1.0.0", "params": {"sma": 210, "gross": 1.0}, "markets": ["SPY", "EFA", "IEF", "VNQ", "DBC"], "name": "Monthly trend, five asset types", "why": "Near miss (85%); the book's own version"},
+    {"id": "dual-momentum", "joined": "2026-12-24", "strategy": "MOM-DUAL-001", "version": "1.0.0", "params": {"lookback": 252, "cash_return": 0.0, "gross": 1.0}, "markets": ["SPY", "EFA", "AGG"], "name": "Dual momentum", "why": "Near miss: too few trades and too big a drop"},
+    {"id": "high52-spy", "joined": "2026-12-24", "strategy": "MOM-52WH-001", "version": "0.1.0", "params": {"lookback": 252, "near": 0.02, "trail": 0.1}, "markets": ["SPY"], "name": "Buy near the 52-week high, S&P 500", "why": "Near miss: too few trades"},
+    {"id": "dip-spy", "joined": "2026-12-24", "strategy": "MR-IBS-001", "version": "0.1.0", "params": {"threshold": 0.2, "max_bars": 5}, "markets": ["SPY"], "name": "Dip-buyer, S&P 500 only", "why": "Near miss: fell too far"},
+    {"id": "dip-qqq", "joined": "2026-12-24", "strategy": "MR-IBS-001", "version": "0.1.0", "params": {"threshold": 0.2, "max_bars": 5}, "markets": ["QQQ"], "name": "Dip-buyer, Nasdaq only", "why": "Near miss: fell too far"},
+    {"id": "down-days-aapl", "joined": "2026-12-24", "strategy": "MR-DOWN-001", "version": "0.1.0", "params": {"n": 3, "trend": 200, "max_bars": 5}, "markets": ["AAPL"], "name": "Three down days, Apple", "why": "Passed on history but we think by luck; the league will show"}
+  ]
+}
