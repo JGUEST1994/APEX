@@ -8,8 +8,8 @@ Top-ups and partial sells in between belong to the same trade.
 
 Profit or loss uses exactly the paper portfolio's arithmetic (``apex.execution.paper``):
 closed units x (fill price - average cost) x contract multiplier, minus every fill's costs,
-with a reversing fill's whole cost charged to the trade it closes. So the losing streak
-shown here is the one the kill switch counts.
+plus dividends paid while it was open, with a reversing fill's whole cost charged to the
+trade it closes. So the losing streak shown here is the one the kill switch counts.
 """
 
 from __future__ import annotations
@@ -17,10 +17,10 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from apex.db.models import PaperAccount, PaperFill, PriceBar
+from apex.db.models import PaperAccount, PaperCashEvent, PaperFill, PriceBar
 from apex.marketdata.repository import get_instrument, to_spec
 
 
@@ -36,6 +36,7 @@ class _Open:
     peak_units: float = 0.0
     fills: int = 0
     last: datetime | None = None
+    dividends: float = 0.0
 
     def add_in(self, qty: float, price: float) -> None:
         self.in_qty += abs(qty)
@@ -53,7 +54,7 @@ def _row(sym: str, t: _Open, mult: float) -> dict:
     return {"symbol": sym, "side": "long" if t.side > 0 else "short",
             "opened": t.opened.isoformat(), "units": t.peak_units,
             "entry_price": entry, "exit_price": exit_, "fills": t.fills,
-            "pnl": t.pnl, "return": t.pnl / stake if stake else None}
+            "dividends": t.dividends, "pnl": t.pnl, "return": t.pnl / stake if stake else None}
 
 
 def _summary(closed: list[dict]) -> dict:
@@ -90,6 +91,11 @@ def trades(session: Session, name: str, limit: int = 50) -> dict:
         raise KeyError(name)
     fills = session.scalars(select(PaperFill).where(PaperFill.account_id == acc.id)
                             .order_by(PaperFill.id)).all()
+    events = session.scalars(select(PaperCashEvent).where(PaperCashEvent.account_id == acc.id)
+                             .order_by(PaperCashEvent.id)).all()
+    ledger = [r[-1] for r in sorted([(e.ts, 0, e.id, e) for e in events]
+                                    + [(f.ts, 1, f.id, f) for f in fills],
+                                    key=lambda r: r[:3])]  # a bar's dividends come first
     mults: dict[str, float] = {}
     units: dict[str, float] = {}
     avg: dict[str, float] = {}
@@ -101,7 +107,19 @@ def trades(session: Session, name: str, limit: int = 50) -> dict:
             mults[sym] = to_spec(get_instrument(session, sym)).contract_multiplier
         return mults[sym]
 
-    for f in fills:
+    for f in ledger:
+        if isinstance(f, PaperCashEvent):
+            t = live.get(f.symbol)
+            if t is not None and f.kind == "dividend":
+                t.pnl += f.cash
+                t.dividends += f.cash
+            elif t is not None and f.kind == "split" and f.per_share:
+                units[f.symbol] = units.get(f.symbol, 0.0) + f.units_change
+                avg[f.symbol] /= f.per_share
+                t.in_qty *= f.per_share
+                t.out_qty *= f.per_share
+                t.peak_units *= f.per_share
+            continue
         m, cur = mult(f.symbol), units.get(f.symbol, 0.0)
         new = cur + f.qty
         t = live.get(f.symbol)
@@ -194,13 +212,13 @@ def _exit_reasons(acc: PaperAccount, closed: list[dict]) -> None:
 
 
 def _last_close(session: Session, acc: PaperAccount, sym: str) -> float | None:
-    """Close of the newest bar the account has processed for ``sym``."""
+    """Close of the newest bar the account has processed for ``sym`` (what actually traded,
+    where the bar has it)."""
     if acc.last_bar_ts is None:
         return None
     inst = get_instrument(session, sym)
     return session.scalar(
-        select(PriceBar.close).where(PriceBar.instrument_id == inst.id,
-                                     PriceBar.timeframe == acc.timeframe,
-                                     PriceBar.source == acc.source,
-                                     PriceBar.ts <= acc.last_bar_ts)
+        select(func.coalesce(PriceBar.raw_close, PriceBar.close))
+        .where(PriceBar.instrument_id == inst.id, PriceBar.timeframe == acc.timeframe,
+               PriceBar.source == acc.source, PriceBar.ts <= acc.last_bar_ts)
         .order_by(PriceBar.ts.desc()).limit(1))

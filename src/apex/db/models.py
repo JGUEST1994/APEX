@@ -91,6 +91,11 @@ class PriceBar(Base):
     volume: Mapped[float] = mapped_column(Float, default=0.0)
     # aggressive-buyer part of volume, where the source reports it (else NULL)
     buy_volume: Mapped[float | None] = mapped_column(Float, nullable=True)
+    # what actually traded, where the source's OHLC are dividend-adjusted (else NULL)
+    raw_open: Mapped[float | None] = mapped_column(Float, nullable=True)
+    raw_close: Mapped[float | None] = mapped_column(Float, nullable=True)
+    dividend: Mapped[float | None] = mapped_column(Float, nullable=True)  # cash/share ex today
+    split: Mapped[float | None] = mapped_column(Float, nullable=True)  # new shares per old
     ingestion_run_id: Mapped[int | None] = mapped_column(ForeignKey("ingestion_runs.id"))
 
 
@@ -285,6 +290,8 @@ class PaperOrder(Base):
     avg_price: Mapped[float] = mapped_column(Float, default=0.0)
     reason: Mapped[str] = mapped_column(String(256), default="")
     signal_ts: Mapped[datetime] = mapped_column(UTCDateTime)
+    # wall-clock time the order was decided (NULL for orders made before it was recorded)
+    created_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
     updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow, onupdate=utcnow)
 
 
@@ -300,6 +307,24 @@ class PaperFill(Base):
     price: Mapped[float] = mapped_column(Float)
     cost: Mapped[float] = mapped_column(Float)
     ts: Mapped[datetime] = mapped_column(UTCDateTime)
+
+
+class PaperCashEvent(Base):
+    """A dividend paid on (or a split applied to) a paper position. Part of the ledger:
+    reconciliation adds ``cash`` and ``units_change`` to what the fills give."""
+
+    __tablename__ = "paper_cash_events"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    account_id: Mapped[int] = mapped_column(ForeignKey("paper_accounts.id", ondelete="CASCADE"),
+                                            index=True)
+    symbol: Mapped[str] = mapped_column(String(32))
+    kind: Mapped[str] = mapped_column(String(16))  # dividend | split
+    ts: Mapped[datetime] = mapped_column(UTCDateTime)  # the bar it went ex / took effect
+    units: Mapped[float] = mapped_column(Float)  # units held going into that bar
+    per_share: Mapped[float] = mapped_column(Float)  # dividend per share, or split factor
+    cash: Mapped[float] = mapped_column(Float, default=0.0)
+    units_change: Mapped[float] = mapped_column(Float, default=0.0)
 
 
 class PaperPosition(Base):
