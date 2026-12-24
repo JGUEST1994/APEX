@@ -19,7 +19,14 @@ BAR_COLUMNS = ["ts", "open", "high", "low", "close", "volume"]
 # Optional columns some providers supply. ``buy_volume`` is the part of ``volume`` that hit
 # the ask (aggressive buyers, e.g. Binance's taker-buy volume); ``volume - buy_volume`` is
 # aggressive selling. A frame carries an optional column only when its source supplies it.
-OPTIONAL_COLUMNS = ["buy_volume"]
+#
+# Stock and fund sources whose ``open``...``close`` are dividend-adjusted (Tiingo) also give
+# what actually traded that day: ``raw_open`` / ``raw_close`` (the prices a broker would have
+# filled at), ``dividend`` (cash per share going ex on that day) and ``split`` (shares after
+# per share before, 1 on a normal day). Strategies keep reading the adjusted columns; the
+# paper trader fills, values positions and pays dividends with these.
+OPTIONAL_COLUMNS = ["buy_volume", "raw_open", "raw_close", "dividend", "split"]
+ACTION_COLUMNS = ["raw_open", "raw_close", "dividend", "split"]
 
 
 class MarketDataProvider(ABC):

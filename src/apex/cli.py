@@ -763,6 +763,11 @@ def main(argv: list[str] | None = None) -> int:
                 print("  safety limits differ from the standard: " + ", ".join(
                     f"{k} {v['account']} (standard {v['standard']})"
                     for k, v in rep["limits_changed"].items()))
+            for w in rep["warnings"]:
+                print(f"  warning: {w}")
+            if rep["late_fills"]["unknown"]:
+                print(f"  ({rep['late_fills']['unknown']} older fills could not be checked "
+                      "for back-dating: APEX did not yet record when orders were decided)")
             if rep["ready"]:
                 print("  READY: the record is long and clean enough for a person to "
                       "consider approving the strategy")
