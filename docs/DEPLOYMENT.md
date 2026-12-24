@@ -78,8 +78,9 @@ Monday 07:00.
 2. Put it in `.env` as `APEX_NTFY_TOPIC=...`.
 3. On the phone, install the ntfy app and subscribe to that topic.
 4. `apex watch --test` should make the phone buzz.
-5. Linux: copy `scripts/alerts/apex-watch.*` to `~/.config/systemd/user/`, check the two folders
-   in the service file, then `systemctl --user daemon-reload` and
+5. Linux: run it from its own copy of APEX (`APEX-alerts`, with its own virtual environment), so
+   it shares nothing with a practice run. Copy `scripts/alerts/apex-watch.*` to
+   `~/.config/systemd/user/`, check the two folders in the service file, then `systemctl --user daemon-reload` and
    `systemctl --user enable --now apex-watch.timer`. Elsewhere, run `apex watch` hourly from cron or
    Task Scheduler.
 
