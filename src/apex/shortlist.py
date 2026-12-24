@@ -59,6 +59,11 @@ def _line(r: pd.Series) -> str:
     if held is not None and pd.notna(held):  # the benchmark: simply holding the market
         parts.append(f"simply holding it over the same stretches: "
                      f"{_pc(held, signed=True)}, worst drop {_pc(r.get('buy_hold_max_drawdown'))}")
+    same, inv = r.get("same_money_return"), r.get("avg_invested")
+    if same is not None and pd.notna(same) and inv is not None and pd.notna(inv):
+        verdict = "beats" if (r.get("oos_return") or 0.0) > same else "does not beat"
+        parts.append(f"holding with the same money in the market ({_pc(inv)} on average): "
+                     f"{_pc(same, signed=True)}, so it {verdict} plain holding")
     return f"**{r['strategy']}** on {r['symbol']} ({r['timeframe']}): " + ", ".join(parts)
 
 

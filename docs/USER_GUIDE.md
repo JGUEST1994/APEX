@@ -507,3 +507,13 @@ date, or when there is no recent backup.
   `--timeframe` match what you ingested (the Overview tab lists stored data).
 - **New features from GitHub:** your copy is a ZIP download, so download the latest ZIP,
   copy your `.env` and `apex.db` into the new folder, and run `apex db-upgrade` once.
+
+## The shadow league (on GitHub, nothing to run at home)
+
+Every weekday evening GitHub works out what each frozen idea wants to hold the next day, writes it down before the market opens, and scores the earlier decisions on the new prices. It uses pretend money only and never touches a practice account. Read the latest table at `https://github.com/JGUEST1994/APEX/blob/league-data/REPORT.md`.
+
+- **Holding, same money** is what you would have made by simply holding the same funds with as much money in the market as the idea used on average. An idea that does not beat it adds nothing.
+- **Fading alarm** compares an idea's new results with its own history: green is normal, orange is worth watching, red means it is doing worse than a healthy version almost ever would. It needs 20 days first.
+- **Second calculator** is a separate program that works out every trade again. It should always say "agrees".
+
+The ideas are listed in `src/apex/league/entrants.json`. Never edit one: retire it and add a new one with a new id. To run it by hand: `apex league-run --data league-data` (needs the Alpaca keys and `APEX_ALPACA_FEED=sip`).

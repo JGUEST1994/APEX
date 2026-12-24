@@ -18,6 +18,7 @@ from apex.backtest.validation import (
 from apex.domain.instruments import by_symbol
 from apex.domain.market import Timeframe
 from apex.marketdata.providers.synthetic import SyntheticProvider
+from apex.strategies.base import Strategy
 from apex.strategies.registry import all_strategies
 from tests.conftest import utc
 
@@ -147,6 +148,19 @@ def test_walk_forward_reports_simply_holding_over_the_same_stretches(daily):
     assert wf.summary["oos_buy_hold_return"] == pytest.approx(expected)
     assert wf.buy_hold_returns.index.equals(wf.oos_returns.index)  # the same bars
     assert -1 < wf.summary["oos_buy_hold_max_drawdown"] <= 0
+
+
+def test_same_money_holding_uses_only_the_share_the_strategy_had_in_the_market(daily):
+    class Half(Strategy):
+        meta = all_strategies()["TF-SMA-001"].meta
+
+        def target_position(self, bars, params):
+            return pd.Series(0.5, index=bars.index)
+
+    wf = walk_forward(daily, Half(), SPY, {"fast": [10]}, train_bars=750, test_bars=250)
+    assert wf.summary["avg_invested"] == pytest.approx(0.5)
+    expected = np.prod(1 + 0.5 * wf.buy_hold_returns.to_numpy()) - 1
+    assert wf.summary["oos_same_money_return"] == pytest.approx(expected)
 
 
 def test_walk_forward_too_short(daily):

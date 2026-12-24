@@ -44,7 +44,11 @@ def test_walk_forward_and_pbo_on_pairs():
     assert len(wf.folds) == 4 and wf.n_trials == 4
     assert len(wf.oos_returns) == 800
     assert wf.summary["mean_oos_sharpe"] > 0.5  # planted edge survives out of sample
-    assert wf.summary["oos_buy_hold_return"] is None  # no single market to hold
+    hold = np.mean([np.concatenate([b["close"].to_numpy()[a:a + 200] / b["close"].to_numpy()[
+        np.maximum(np.arange(a, a + 200) - 1, a)] for a in range(400, 1200, 200)])
+        for b in bars.values()], axis=0)  # both legs in equal parts over the unseen stretches
+    assert wf.summary["oos_buy_hold_return"] == pytest.approx(np.prod(hold) - 1)
+    assert abs(wf.summary["avg_invested"]) < 0.2  # long one leg, short the other
     m = returns_matrix(bars, PairsZScore(), specs, GRID)
     assert m.shape == (1200, 4)
 

@@ -270,6 +270,8 @@ def leaderboard(session: Session, *, asset_class: str | None = None,
             "pct_profitable_folds": m.get("pct_profitable_folds"),
             "buy_hold_return": m.get("oos_buy_hold_return"),
             "buy_hold_max_drawdown": m.get("oos_buy_hold_max_drawdown"),
+            "avg_invested": m.get("avg_invested"),
+            "same_money_return": m.get("oos_same_money_return"),
             "fail_reasons": "; ".join(reasons), "simulated": True})
     df = pd.DataFrame(out)
     if df.empty:
