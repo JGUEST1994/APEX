@@ -159,3 +159,20 @@ def test_the_real_entrants_are_frozen_on_current_versions():
     for e in load_entrants():
         s = _strategy(e)
         assert set(e.params) == set(s.params(e.params)), e.id  # every setting pinned
+
+
+def test_the_command_runs_end_to_end(tmp_path, monkeypatch, capsys):
+    from apex import cli
+    from apex.league import run as league
+
+    monkeypatch.setattr(league, "load_entrants", lambda: [ONE])
+
+    class Provider:
+        def fetch_bars(self, spec, timeframe, start, end):
+            assert start == league.HISTORY_START and end < datetime.now(UTC)
+            return prices(1, date(2024, 1, 2), last_finished_session(datetime.now(UTC)))
+
+    monkeypatch.setattr(cli, "make_provider", lambda *a, **k: Provider())
+    assert cli.main(["league-run", "--data", str(tmp_path / "out")]) == 0
+    out = capsys.readouterr().out
+    assert "Dip-buyer, one fund" in out and "1 new decision(s) written down" in out

@@ -427,7 +427,7 @@ def main(argv: list[str] | None = None) -> int:
         print(to_markdown())
         return 0
     if args.cmd == "league-run":
-        from datetime import timedelta
+        from datetime import UTC, datetime, timedelta
 
         from apex.domain.instruments import by_symbol
         from apex.domain.market import Timeframe
