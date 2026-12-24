@@ -36,6 +36,7 @@ def all_strategies() -> dict[str, type[Strategy]]:
         builtin4,
         builtin5,
         builtin6,
+        builtin7,
         reference,
     )
 

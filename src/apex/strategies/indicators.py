@@ -42,6 +42,22 @@ def bollinger(close: pd.Series, n: int = 20, k: float = 2.0):
     return mid - k * sd, mid, mid + k * sd
 
 
+def adx(bars: pd.DataFrame, n: int = 14) -> tuple[pd.Series, pd.Series, pd.Series]:
+    """Wilder's ADX with +DI and -DI (all Wilder-smoothed over ``n`` bars)."""
+    h, lo = bars["high"], bars["low"]
+    up, dn = h.diff(), -lo.diff()
+    plus_dm = up.where((up > dn) & (up > 0), 0.0)
+    minus_dm = dn.where((dn > up) & (dn > 0), 0.0)
+    a = atr(bars, n).replace(0, np.nan)
+
+    def smooth(x: pd.Series) -> pd.Series:
+        return x.ewm(alpha=1 / n, adjust=False, min_periods=n).mean()
+
+    pdi, mdi = 100 * smooth(plus_dm) / a, 100 * smooth(minus_dm) / a
+    dx = 100 * (pdi - mdi).abs() / (pdi + mdi).replace(0, np.nan)
+    return smooth(dx), pdi, mdi
+
+
 def donchian(bars: pd.DataFrame, n: int) -> tuple[pd.Series, pd.Series]:
     """Highest high / lowest low of the PREVIOUS n bars (excludes the current bar)."""
     return (bars["high"].shift(1).rolling(n, min_periods=n).max(),

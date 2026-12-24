@@ -118,6 +118,41 @@ def _export(s, args) -> int:  # noqa: ANN001
     return 0
 
 
+def _watch(args, settings) -> int:  # noqa: ANN001
+    from zoneinfo import ZoneInfo
+
+    import httpx
+
+    from apex.watch import check, dashboard_reader, ntfy_sender
+
+    if settings.ntfy_topic is None:
+        print("set APEX_NTFY_TOPIC first (see docs/DEPLOYMENT.md, 'Phone alerts')",
+              file=sys.stderr)
+        return 2
+    token = settings.api_token.get_secret_value() if settings.api_token else None
+    with httpx.Client(timeout=120.0) as client:
+        try:
+            send = ntfy_sender(client, settings.ntfy_server,
+                               settings.ntfy_topic.get_secret_value())
+            if args.test:
+                send({"title": "APEX test", "message": "Phone alerts are working.",
+                      "tags": ["white_check_mark"]})
+                print("test message sent")
+                return 0
+            for line in check(dashboard_reader(client, args.url, token), send,
+                              Path(args.state), now=datetime.now(UTC),
+                              tz=ZoneInfo(settings.timezone)):
+                print(line)
+        except ValueError as exc:
+            print(exc, file=sys.stderr)
+            return 2
+        except httpx.HTTPError as exc:
+            # nothing else to do: if this goes on, the alarm already left with ntfy goes off
+            print(f"check failed: {type(exc).__name__}: {exc}", file=sys.stderr)
+            return 1
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="apex")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -307,6 +342,12 @@ def main(argv: list[str] | None = None) -> int:
     ex.add_argument("--name", help="practice account (for fills)")
     sub.add_parser("doctor", help="check this install: database, tables, keys, data, "
                    "practice accounts (read-only)")
+    wt = sub.add_parser("watch", help="phone alerts: one check that APEX is running and not "
+                        "close to a safety pause (run it hourly from a timer)")
+    wt.add_argument("--url", default="http://127.0.0.1:8000", help="the dashboard to watch")
+    wt.add_argument("--state", default="watch-state.json", help="where it remembers what it "
+                    "already sent")
+    wt.add_argument("--test", action="store_true", help="only send a test message")
     bk = sub.add_parser("backup", help="copy the SQLite database to a dated file in a "
                         "backups folder (safe while APEX is running)")
     bk.add_argument("--folder", default="backups", help="where to put the copy")
@@ -329,6 +370,8 @@ def main(argv: list[str] | None = None) -> int:
         upgrade(settings.database_url)
         print("database at head")
         return 0
+    if args.cmd == "watch":
+        return _watch(args, settings)
     if args.cmd == "doctor":
         from apex.doctor import FAIL, render, run_checks
 

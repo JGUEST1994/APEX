@@ -1,0 +1,10 @@
+[Unit]
+Description=APEX phone alerts: one check (reads the dashboard, never the database)
+
+[Service]
+Type=oneshot
+# Its own copy of APEX, whose .env holds APEX_NTFY_TOPIC. Never the practice run's folder.
+WorkingDirectory=%h/tradingbot/APEX-alerts
+ExecStart=%h/tradingbot/venv-alerts/bin/apex watch --url http://127.0.0.1:8000
+TimeoutStartSec=300
+Nice=10

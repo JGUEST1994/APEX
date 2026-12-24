@@ -318,3 +318,92 @@ class IbsBasket(MultiStrategy):
         out = {s: single.target_position(b, p).to_numpy(float) * share
                for s, b in bars.items()}
         return pd.DataFrame(out, index=next(iter(bars.values())).index)
+
+
+def month_starts(bars: dict[str, pd.DataFrame]) -> np.ndarray:
+    """True on the first bar of each calendar month (known at that bar: its date alone)."""
+    ts = pd.to_datetime(next(iter(bars.values()))["ts"], utc=True)
+    m = (ts.dt.year * 12 + ts.dt.month).to_numpy()
+    return np.concatenate([[True], m[1:] != m[:-1]]) if len(m) else np.zeros(0, bool)
+
+
+@register_multi
+class DualMomentum(MultiStrategy):
+    """Gary Antonacci's Global Equity Momentum (Dual Momentum Investing): legs are US shares,
+    overseas shares and bonds, in that order."""
+
+    legs = 3
+    meta = StrategyMeta(
+        key="MOM-DUAL-001", version="1.0.0", name="Dual momentum",
+        category="momentum",
+        description="Once a month, compare the past year's return of US shares (leg 1) with "
+                    "overseas shares (leg 2) and hold the stronger one (relative momentum), "
+                    "but only while US shares beat cash (absolute momentum); otherwise hold "
+                    "bonds (leg 3). From Antonacci's book; cash is taken as `cash_return` a "
+                    "year (no free T-bill series yet). Hypothesis H61.",
+        entry_rules="first bar of each month: if leg 1's `lookback`-bar return > "
+                    "`cash_return`, hold whichever of legs 1 and 2 returned more; else leg 3",
+        exit_rules="a different choice at a later month start",
+        stop_loss="none (the absolute-momentum switch to bonds is the defence)",
+        take_profit="none",
+        position_sizing="all of gross in the one chosen leg",
+        asset_classes=(AssetClass.EQUITY, AssetClass.FUTURES),
+        timeframes=(Timeframe.D1,),
+        default_params={"lookback": 252, "cash_return": 0.0, "gross": 1.0},
+    )
+
+    def target_weights(self, bars: dict[str, pd.DataFrame], params: dict[str, Any]
+                       ) -> pd.DataFrame:
+        syms = list(bars)
+        close = pd.DataFrame({s: bars[s]["close"].to_numpy(float) for s in syms})
+        ret = (close / close.shift(int(params["lookback"])) - 1).to_numpy()
+        starts = month_starts(bars)
+        w, cur = np.zeros((len(close), 3)), np.zeros(3)
+        for t in range(len(close)):
+            if starts[t] and np.isfinite(ret[t]).all():
+                cur = np.zeros(3)
+                if ret[t, 0] > params["cash_return"]:
+                    cur[0 if ret[t, 0] >= ret[t, 1] else 1] = params["gross"]
+                else:
+                    cur[2] = params["gross"]
+            w[t] = cur
+        return pd.DataFrame(w, columns=syms, index=next(iter(bars.values())).index)
+
+
+@register_multi
+class IvyTiming(MultiStrategy):
+    """Mebane Faber's timing model (The Ivy Portfolio / 'A Quantitative Approach to Tactical
+    Asset Allocation'): each asset class at 1/N, held only above its 10-month average."""
+
+    legs = None
+    meta = StrategyMeta(
+        key="TF-IVY-001", version="1.0.0", name="Ivy Portfolio timing",
+        category="trend_following",
+        description="Splits the money equally across several asset classes (e.g. US shares, "
+                    "overseas shares, bonds, property, commodities). Once a month each one "
+                    "is held only if its price is above its 10-month average (about "
+                    "`sma` trading days); otherwise its share sits in cash. Hypothesis H62.",
+        entry_rules="first bar of each month: close > SMA(`sma`) -> hold that leg",
+        exit_rules="close <= SMA(`sma`) at a later month start",
+        stop_loss="none (the monthly average check is the defence)",
+        take_profit="none",
+        position_sizing="each leg gross / N whatever the others do; the rest in cash",
+        asset_classes=(AssetClass.EQUITY, AssetClass.FUTURES),
+        timeframes=(Timeframe.D1,),
+        default_params={"sma": 210, "gross": 1.0},
+    )
+
+    def target_weights(self, bars: dict[str, pd.DataFrame], params: dict[str, Any]
+                       ) -> pd.DataFrame:
+        syms = list(bars)
+        close = pd.DataFrame({s: bars[s]["close"].to_numpy(float) for s in syms})
+        n = int(params["sma"])
+        above = (close > close.rolling(n, min_periods=n).mean()).to_numpy()
+        starts = month_starts(bars)
+        share = params["gross"] / len(syms)
+        w, cur = np.zeros(close.shape), np.zeros(len(syms))
+        for t in range(len(close)):
+            if starts[t]:
+                cur = above[t] * share
+            w[t] = cur
+        return pd.DataFrame(w, columns=syms, index=next(iter(bars.values())).index)
