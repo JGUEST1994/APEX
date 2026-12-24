@@ -1,6 +1,6 @@
 # APEX project status
 
-Last updated: 2026-11-29. Current phase: **Phases 1, 2, 5, 6, 7 (first model), 8 complete, Phase 10 read-only dashboard; Phase 4 batches 1-2 and Phase 3 core done; milestone 1 reached → Phase 9 slices 1-2 (risk, paper broker, persistence) done; Phase 9 correlation cap, paper dashboard page and paper-vs-backtest report done; multi-instrument paper accounts done; in-process scheduler and multi-instrument strategies (pairs) and meta-labelling done; walk-forward/tournament for pairs done; H05 cross-asset trend portfolio and H07 cross-sectional momentum and H41 ETF vs basket done; gradient-boosted trees model and H48 filter done; strategy batch 3 (H08, H10, H44, H49, H52; H39 linked to the pairs strategy) batch 4 (H15, H32, H34, H36, H46, H47, H51) and batch 5 (H09, H25, H26, H27 with a bar-approximated volume profile) and H20 gap-and-go done; dashboard shows which strategy each backtest used and how many markets a strategy trades; intraday strategies close before the session ends (NYSE early closes included); practice trading for multi-instrument strategies done; bar-level order flow (buy volume), H28 and H30 done; next: more free data sources (paid ones parked); strategy approval command done.**
+Last updated: 2026-12-24. Current phase: **Phases 1, 2, 5, 6, 7 (first model), 8 complete, Phase 10 read-only dashboard; Phase 4 batches 1-2 and Phase 3 core done; milestone 1 reached → Phase 9 slices 1-2 (risk, paper broker, persistence) done; Phase 9 correlation cap, paper dashboard page and paper-vs-backtest report done; multi-instrument paper accounts done; in-process scheduler and multi-instrument strategies (pairs) and meta-labelling done; walk-forward/tournament for pairs done; H05 cross-asset trend portfolio and H07 cross-sectional momentum and H41 ETF vs basket done; gradient-boosted trees model and H48 filter done; strategy batch 3 (H08, H10, H44, H49, H52; H39 linked to the pairs strategy) batch 4 (H15, H32, H34, H36, H46, H47, H51) and batch 5 (H09, H25, H26, H27 with a bar-approximated volume profile) and H20 gap-and-go done; dashboard shows which strategy each backtest used and how many markets a strategy trades; intraday strategies close before the session ends (NYSE early closes included); practice trading for multi-instrument strategies done; bar-level order flow (buy volume), H28 and H30 done; next: more free data sources (paid ones parked); strategy approval command done.**
 Update this file at the end of every working session so work can continue from any tool.
 
 ## Milestone 1 target (spec Section 21)
@@ -16,7 +16,7 @@ Update this file at the end of every working session so work can continue from a
 
 ## Implemented and tested
 
-Tests last run: 2026-11-29, `ruff check` clean, **all 762 passed** on SQLite (PostgreSQL not run this session; CI covers it).
+Tests last run: 2026-12-24, `ruff check` clean, **all 776 passed** on SQLite (PostgreSQL not run this session; CI covers it).
 
 - `apex.core`: env config, live trading impossible to enable, secret redaction in logs, injectable clock.
 - `apex.domain`: Bar, Timeframe, InstrumentSpec, CostModel; 40-instrument default universe (FX majors, US ETFs/stocks including DIA and the nine original sector funds, eight US-listed overseas stock-market funds (EFA, EEM, EWJ, EWG, EWU, EWC, EWA, EWZ), BTC/ETH, ES/MES/NQ/MNQ).
@@ -159,3 +159,13 @@ Tests last run: 2026-11-29, `ruff check` clean, **all 762 passed** on SQLite (Po
   `/positioning`, News page card. Treasury yields come from FRED (DGS10/DGS2/T10Y2Y), so no
   separate Treasury adapter. CFTC contract codes 13874A (E-mini S&P) and 209742 (E-mini
   Nasdaq) are unverified live; an empty answer is reported as an error.
+
+- 24 Dec: **phone alerts** (`src/apex/watch.py`, CLI `apex watch`, units in `scripts/alerts/`,
+  steps in `docs/DEPLOYMENT.md` "Phone alerts"; Jake agreed app plan item 2 of the 30-day
+  review). Read-only check over the dashboard's `/paper/accounts` and `/scheduler/jobs`, no
+  database access, no migration. Uses ntfy only: the "gone quiet" alarm is a scheduled ntfy
+  message that each good run moves to 24 hours later, so it fires with the PC off and no second
+  service (healthchecks.io) is needed. Also warns one loss from the losing-streak pause and on
+  a pause. Tried against a real ntfy 2.39.0 server on localhost; ntfy.sh itself not yet.
+  Not installed on the home PC: that waits for Jake's yes. Both pages exist in the practice
+  run's older code (e2e337c), so that copy needs no update.

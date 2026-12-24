@@ -60,6 +60,34 @@ apex paper-run --name sma-spy
 apex paper-reset-kill --name sma-spy --actor jake
 ```
 
+## Phone alerts
+
+`apex watch` is one check that ends in a phone alert when APEX has done no work for 24 hours,
+when a practice account is one losing trade from its losing-streak pause, or when it has been
+paused. It is free, needs no account, and is separate from the dashboard and the scheduler: it
+only reads the dashboard's pages, never the database.
+
+The "gone quiet" alarm works with the computer switched off. Each check leaves a message with
+[ntfy](https://docs.ntfy.sh/publish/#updating-scheduled-notifications) due 24 hours after
+APEX's last good run, and the next run moves it on. If nothing moves it, ntfy delivers it.
+Nothing is delivered between 22:00 and 07:00, and a quiet alarm due at a weekend waits for
+Monday 07:00.
+
+1. Make up a topic: `python -c "import secrets; print('apex-' + secrets.token_hex(12))"`. It works
+   like a password, so keep it out of chats and GitHub.
+2. Put it in `.env` as `APEX_NTFY_TOPIC=...`.
+3. On the phone, install the ntfy app and subscribe to that topic.
+4. `apex watch --test` should make the phone buzz.
+5. Linux: copy `scripts/alerts/apex-watch.*` to `~/.config/systemd/user/`, check the two folders
+   in the service file, then `systemctl --user daemon-reload` and
+   `systemctl --user enable --now apex-watch.timer`. Elsewhere, run `apex watch` hourly from cron or
+   Task Scheduler.
+
+To stop: `systemctl --user disable --now apex-watch.timer`. One last "gone quiet" message
+follows within three days, because it is already waiting at ntfy.
+
+Limits: if ntfy itself is down when an alarm is due, it can be late or lost.
+
 ## Restart behaviour
 
 Containers use `restart: unless-stopped`; the API applies migrations on start. When trading arrives (Phase 9) the engine will start in a halted, reconciling state and will not resume trading automatically if account state is uncertain.
