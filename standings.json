@@ -1,6 +1,6 @@
 {
- "prices_to": "2026-12-28",
- "run_at": "2026-12-29T15:45:25.080285+00:00",
+ "prices_to": "2026-12-29",
+ "run_at": "2026-12-30T02:52:17.371524+00:00",
  "code": "05d4c343da6767e2d4c61be3a9006709b32246cb",
  "simulated": true,
  "problems": [],
@@ -10,63 +10,65 @@
    "name": "Dip-buyer, 13 US funds",
    "why": "Passed on history; the practice run's idea",
    "joined": "2026-12-24",
-   "days": 2,
-   "decisions": 3,
+   "days": 3,
+   "decisions": 4,
    "decisions_changed_by_later_prices": 0,
    "holding_now": {
     "XLU": 0.07692308
    },
    "since": "2026-12-24",
-   "return": 0.0004189852799998395,
+   "return": 0.0005532732799997664,
    "worst_drop": 0.0,
-   "invested": 0.03846154,
-   "holding_return": 0.0038186886770199546,
-   "same_money_return": 0.00014699953170760338,
+   "invested": 0.051282053333333334,
+   "holding_return": 0.0033227893263017005,
+   "same_money_return": 0.0001706581601830237,
    "values": {
     "2026-12-24": 100039.43,
-    "2026-12-28": 100041.9
+    "2026-12-28": 100041.9,
+    "2026-12-29": 100055.33
    },
    "fading": {
     "level": "too_early",
-    "days": 2,
-    "total_return": 0.0004189852799998005,
-    "expected_return": 0.0006654875616476986,
+    "days": 3,
+    "total_return": 0.0005532732799997163,
+    "expected_return": 0.0009983974016912255,
     "score": null,
     "watch_line": null,
     "alarm_line": null,
-    "note": "needs 20 days of new results, has 2"
+    "note": "needs 20 days of new results, has 3"
    },
    "second_calculator": "agrees",
-   "trades_checked": 13219
+   "trades_checked": 13220
   },
   {
    "id": "dip-qqq-spy",
    "name": "Dip-buyer, Nasdaq + S&P 500",
    "why": "Passed on history",
    "joined": "2026-12-24",
-   "days": 2,
-   "decisions": 3,
+   "days": 3,
+   "decisions": 4,
    "decisions_changed_by_later_prices": 0,
    "holding_now": {},
    "since": "2026-12-24",
    "return": 0.0,
    "worst_drop": 0.0,
    "invested": 0.0,
-   "holding_return": 0.0010500558386217218,
+   "holding_return": -0.003428557245682695,
    "same_money_return": 0.0,
    "values": {
     "2026-12-24": 100000.0,
-    "2026-12-28": 100000.0
+    "2026-12-28": 100000.0,
+    "2026-12-29": 100000.0
    },
    "fading": {
     "level": "too_early",
-    "days": 2,
+    "days": 3,
     "total_return": 0.0,
-    "expected_return": 0.0008346996121722615,
+    "expected_return": 0.0012523106532135505,
     "score": null,
     "watch_line": null,
     "alarm_line": null,
-    "note": "needs 20 days of new results, has 2"
+    "note": "needs 20 days of new results, has 3"
    },
    "second_calculator": "agrees",
    "trades_checked": 1350
@@ -76,29 +78,34 @@
    "name": "Dip-buyer, 8 overseas funds",
    "why": "Failed on history; kept to see if the idea is US-only",
    "joined": "2026-12-24",
-   "days": 2,
-   "decisions": 3,
+   "days": 3,
+   "decisions": 4,
    "decisions_changed_by_later_prices": 0,
-   "holding_now": {},
+   "holding_now": {
+    "EEM": 0.125,
+    "EWG": 0.125,
+    "EWA": 0.125
+   },
    "since": "2026-12-24",
    "return": 0.0,
    "worst_drop": 0.0,
    "invested": 0.0,
-   "holding_return": -0.0005762562509722402,
+   "holding_return": -0.0020273755574895524,
    "same_money_return": 0.0,
    "values": {
     "2026-12-24": 100000.0,
-    "2026-12-28": 100000.0
+    "2026-12-28": 100000.0,
+    "2026-12-29": 100000.0
    },
    "fading": {
     "level": "too_early",
-    "days": 2,
+    "days": 3,
     "total_return": 0.0,
-    "expected_return": 0.0003374931726837973,
+    "expected_return": 0.0005062824697390388,
     "score": null,
     "watch_line": null,
     "alarm_line": null,
-    "note": "needs 20 days of new results, has 2"
+    "note": "needs 20 days of new results, has 3"
    },
    "second_calculator": "agrees",
    "trades_checked": 8233
@@ -108,12 +115,12 @@
    "name": "Monthly trend, 13 US funds",
    "why": "Passed on history",
    "joined": "2026-12-24",
-   "days": 2,
-   "decisions": 3,
+   "days": 3,
+   "decisions": 4,
    "decisions_changed_by_later_prices": 0,
    "holding_now": {
-    "DIA": 0.07692308,
     "SPY": 0.07692308,
+    "DIA": 0.07692308,
     "XLB": 0.07692308,
     "XLE": 0.07692308,
     "XLF": 0.07692308,
@@ -123,24 +130,25 @@
     "XLY": 0.07692308
    },
    "since": "2026-12-24",
-   "return": 0.0032140554800001997,
+   "return": 0.004090155480000135,
    "worst_drop": -0.00014441491672401163,
    "invested": 0.6923077200000002,
-   "holding_return": 0.0038186886770199546,
-   "same_money_return": 0.0026444385055079955,
+   "holding_return": 0.0033227893263017005,
+   "same_money_return": 0.00230152516069948,
    "values": {
     "2026-12-24": 100335.9,
-    "2026-12-28": 100321.41
+    "2026-12-28": 100321.41,
+    "2026-12-29": 100409.02
    },
    "fading": {
     "level": "too_early",
-    "days": 2,
-    "total_return": 0.0032140554800000453,
-    "expected_return": 0.0005446240046568735,
+    "days": 3,
+    "total_return": 0.0040901554800000985,
+    "expected_return": 0.0008170472276308014,
     "score": null,
     "watch_line": null,
     "alarm_line": null,
-    "note": "needs 20 days of new results, has 2"
+    "note": "needs 20 days of new results, has 3"
    },
    "second_calculator": "agrees",
    "trades_checked": 891
@@ -150,31 +158,32 @@
    "name": "Monthly trend, US + overseas + bonds",
    "why": "Just missed (94.9%, needs 95%)",
    "joined": "2026-12-24",
-   "days": 2,
-   "decisions": 3,
+   "days": 3,
+   "decisions": 4,
    "decisions_changed_by_later_prices": 0,
    "holding_now": {
     "SPY": 0.33333333
    },
    "since": "2026-12-24",
-   "return": 0.0008134542000000078,
-   "worst_drop": -0.0007413464988015317,
+   "return": -0.00022604580000018526,
+   "worst_drop": -0.001779231597123787,
    "invested": 0.33333333,
-   "holding_return": 0.001178903895129535,
-   "same_money_return": 0.0003947193342814792,
+   "holding_return": -0.0012472878572288293,
+   "same_money_return": -0.00041337779449246437,
    "values": {
     "2026-12-24": 100155.6,
-    "2026-12-28": 100081.35
+    "2026-12-28": 100081.35,
+    "2026-12-29": 99977.4
    },
    "fading": {
     "level": "too_early",
-    "days": 2,
-    "total_return": 0.000813454199999879,
-    "expected_return": 0.000426559094379452,
+    "days": 3,
+    "total_return": -0.0002260458000002639,
+    "expected_return": 0.0006399068689669804,
     "score": null,
     "watch_line": null,
     "alarm_line": null,
-    "note": "needs 20 days of new results, has 2"
+    "note": "needs 20 days of new results, has 3"
    },
    "second_calculator": "agrees",
    "trades_checked": 109
@@ -184,33 +193,34 @@
    "name": "Monthly trend, five asset types",
    "why": "Near miss (85%); the book's own version",
    "joined": "2026-12-24",
-   "days": 2,
-   "decisions": 3,
+   "days": 3,
+   "decisions": 4,
    "decisions_changed_by_later_prices": 0,
    "holding_now": {
-    "DBC": 0.2,
     "SPY": 0.2,
-    "VNQ": 0.2
+    "VNQ": 0.2,
+    "DBC": 0.2
    },
    "since": "2026-12-24",
-   "return": 0.0006614284999999498,
-   "worst_drop": -0.0019843394595391306,
+   "return": -0.003183171499999915,
+   "worst_drop": -0.005818774263592119,
    "invested": 0.6000000000000001,
-   "holding_return": 0.0010539061088559176,
-   "same_money_return": 0.0006349836660723973,
+   "holding_return": -0.003887303446180157,
+   "same_money_return": -0.002328501384365911,
    "values": {
     "2026-12-24": 100265.1,
-    "2026-12-28": 100066.14
+    "2026-12-28": 100066.14,
+    "2026-12-29": 99681.68
    },
    "fading": {
     "level": "too_early",
-    "days": 2,
-    "total_return": 0.0006614285000000531,
-    "expected_return": 0.00034543417670376,
+    "days": 3,
+    "total_return": -0.0031831714999999102,
+    "expected_return": 0.0005181960092687085,
     "score": null,
     "watch_line": null,
     "alarm_line": null,
-    "note": "needs 20 days of new results, has 2"
+    "note": "needs 20 days of new results, has 3"
    },
    "second_calculator": "agrees",
    "trades_checked": 289
@@ -220,31 +230,32 @@
    "name": "Dual momentum",
    "why": "Near miss: too few trades and too big a drop",
    "joined": "2026-12-24",
-   "days": 2,
-   "decisions": 3,
+   "days": 3,
+   "decisions": 4,
    "decisions_changed_by_later_prices": 0,
    "holding_now": {
     "EFA": 1.0
    },
    "since": "2026-12-24",
-   "return": 0.0013485500999999012,
-   "worst_drop": -0.004073720830218619,
+   "return": -0.0017483498999998348,
+   "worst_drop": -0.007153851214042328,
    "invested": 1.0,
-   "holding_return": 0.001178903895129535,
-   "same_money_return": 0.001178903895129535,
+   "holding_return": -0.0012472878572288293,
+   "same_money_return": -0.0012472878572288293,
    "values": {
     "2026-12-24": 100544.45,
-    "2026-12-28": 100134.86
+    "2026-12-28": 100134.86,
+    "2026-12-29": 99825.17
    },
    "fading": {
     "level": "too_early",
-    "days": 2,
-    "total_return": 0.0013485501000000892,
-    "expected_return": 0.0006596033804710131,
+    "days": 3,
+    "total_return": -0.0017483498999997394,
+    "expected_return": 0.0009895682065071527,
     "score": null,
     "watch_line": null,
     "alarm_line": null,
-    "note": "needs 20 days of new results, has 2"
+    "note": "needs 20 days of new results, has 3"
    },
    "second_calculator": "not covered"
   },
@@ -253,29 +264,30 @@
    "name": "Buy near the 52-week high, S&P 500",
    "why": "Near miss: too few trades",
    "joined": "2026-12-24",
-   "days": 2,
-   "decisions": 3,
+   "days": 3,
+   "decisions": 4,
    "decisions_changed_by_later_prices": 0,
    "holding_now": {},
    "since": "2026-12-24",
    "return": 0.0,
    "worst_drop": 0.0,
    "invested": 0.0,
-   "holding_return": 0.0026608020417584477,
+   "holding_return": -0.0004751432217424689,
    "same_money_return": 0.0,
    "values": {
     "2026-12-24": 100000.0,
-    "2026-12-28": 100000.0
+    "2026-12-28": 100000.0,
+    "2026-12-29": 100000.0
    },
    "fading": {
     "level": "too_early",
-    "days": 2,
+    "days": 3,
     "total_return": 0.0,
-    "expected_return": 0.0007335120577432919,
+    "expected_return": 0.0011004698269326168,
     "score": null,
     "watch_line": null,
     "alarm_line": null,
-    "note": "needs 20 days of new results, has 2"
+    "note": "needs 20 days of new results, has 3"
    },
    "second_calculator": "not covered"
   },
@@ -284,29 +296,30 @@
    "name": "Dip-buyer, S&P 500 only",
    "why": "Near miss: fell too far",
    "joined": "2026-12-24",
-   "days": 2,
-   "decisions": 3,
+   "days": 3,
+   "decisions": 4,
    "decisions_changed_by_later_prices": 0,
    "holding_now": {},
    "since": "2026-12-24",
    "return": 0.0,
    "worst_drop": 0.0,
    "invested": 0.0,
-   "holding_return": 0.0026608020417584477,
+   "holding_return": -0.0004751432217424689,
    "same_money_return": 0.0,
    "values": {
     "2026-12-24": 100000.0,
-    "2026-12-28": 100000.0
+    "2026-12-28": 100000.0,
+    "2026-12-29": 100000.0
    },
    "fading": {
     "level": "too_early",
-    "days": 2,
+    "days": 3,
     "total_return": 0.0,
-    "expected_return": 0.0006456838193943936,
+    "expected_return": 0.0009686820526192425,
     "score": null,
     "watch_line": null,
     "alarm_line": null,
-    "note": "needs 20 days of new results, has 2"
+    "note": "needs 20 days of new results, has 3"
    },
    "second_calculator": "agrees",
    "trades_checked": 606
@@ -316,29 +329,30 @@
    "name": "Dip-buyer, Nasdaq only",
    "why": "Near miss: fell too far",
    "joined": "2026-12-24",
-   "days": 2,
-   "decisions": 3,
+   "days": 3,
+   "decisions": 4,
    "decisions_changed_by_later_prices": 0,
    "holding_now": {},
    "since": "2026-12-24",
    "return": 0.0,
    "worst_drop": 0.0,
    "invested": 0.0,
-   "holding_return": -0.0005596053309772087,
+   "holding_return": -0.006376555481923285,
    "same_money_return": 0.0,
    "values": {
     "2026-12-24": 100000.0,
-    "2026-12-28": 100000.0
+    "2026-12-28": 100000.0,
+    "2026-12-29": 100000.0
    },
    "fading": {
     "level": "too_early",
-    "days": 2,
+    "days": 3,
     "total_return": 0.0,
-    "expected_return": 0.0010070649636196073,
+    "expected_return": 0.0015109776990598007,
     "score": null,
     "watch_line": null,
     "alarm_line": null,
-    "note": "needs 20 days of new results, has 2"
+    "note": "needs 20 days of new results, has 3"
    },
    "second_calculator": "agrees",
    "trades_checked": 602
@@ -348,29 +362,30 @@
    "name": "Three down days, Apple",
    "why": "Passed on history but we think by luck; the league will show",
    "joined": "2026-12-24",
-   "days": 2,
-   "decisions": 3,
+   "days": 3,
+   "decisions": 4,
    "decisions_changed_by_later_prices": 0,
    "holding_now": {},
    "since": "2026-12-24",
    "return": 0.0,
    "worst_drop": 0.0,
    "invested": 0.0,
-   "holding_return": 0.0005384559412064949,
+   "holding_return": -0.0005093502146547024,
    "same_money_return": 0.0,
    "values": {
     "2026-12-24": 100000.0,
-    "2026-12-28": 100000.0
+    "2026-12-28": 100000.0,
+    "2026-12-29": 100000.0
    },
    "fading": {
     "level": "too_early",
-    "days": 2,
+    "days": 3,
     "total_return": 0.0,
-    "expected_return": 0.00047934600802297965,
+    "expected_return": 0.0007191051698751984,
     "score": null,
     "watch_line": null,
     "alarm_line": null,
-    "note": "needs 20 days of new results, has 2"
+    "note": "needs 20 days of new results, has 3"
    },
    "second_calculator": "not covered"
   }
