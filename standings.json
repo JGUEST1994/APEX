@@ -1,6 +1,6 @@
 {
  "prices_to": "2026-12-30",
- "run_at": "2026-12-31T02:51:57.794716+00:00",
+ "run_at": "2026-12-31T15:16:01.447628+00:00",
  "code": "05d4c343da6767e2d4c61be3a9006709b32246cb",
  "simulated": true,
  "problems": [],
@@ -14,8 +14,8 @@
    "decisions": 5,
    "decisions_changed_by_later_prices": 0,
    "holding_now": {
-    "IWM": 0.07692308,
     "DIA": 0.07692308,
+    "IWM": 0.07692308,
     "XLB": 0.07692308,
     "XLF": 0.07692308,
     "XLP": 0.07692308,
@@ -90,12 +90,12 @@
    "decisions": 5,
    "decisions_changed_by_later_prices": 0,
    "holding_now": {
-    "EFA": 0.125,
     "EEM": 0.125,
-    "EWG": 0.125,
-    "EWU": 0.125,
+    "EFA": 0.125,
+    "EWA": 0.125,
     "EWC": 0.125,
-    "EWA": 0.125
+    "EWG": 0.125,
+    "EWU": 0.125
    },
    "since": "2026-12-24",
    "return": -0.002792709399999871,
@@ -131,8 +131,8 @@
    "decisions": 5,
    "decisions_changed_by_later_prices": 0,
    "holding_now": {
-    "SPY": 0.07692308,
     "DIA": 0.07692308,
+    "SPY": 0.07692308,
     "XLB": 0.07692308,
     "XLE": 0.07692308,
     "XLF": 0.07692308,
@@ -211,9 +211,9 @@
    "decisions": 5,
    "decisions_changed_by_later_prices": 0,
    "holding_now": {
+    "DBC": 0.2,
     "SPY": 0.2,
-    "VNQ": 0.2,
-    "DBC": 0.2
+    "VNQ": 0.2
    },
    "since": "2026-12-24",
    "return": -0.009778671500000002,
