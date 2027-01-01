@@ -1,6 +1,6 @@
 {
  "prices_to": "2026-12-31",
- "run_at": "2027-01-01T02:58:04.022127+00:00",
+ "run_at": "2027-01-01T15:48:02.268959+00:00",
  "code": "05d4c343da6767e2d4c61be3a9006709b32246cb",
  "simulated": true,
  "problems": [],
@@ -14,8 +14,8 @@
    "decisions": 6,
    "decisions_changed_by_later_prices": 0,
    "holding_now": {
-    "IWM": 0.07692308,
     "DIA": 0.07692308,
+    "IWM": 0.07692308,
     "XLB": 0.07692308,
     "XLF": 0.07692308,
     "XLP": 0.07692308,
@@ -92,12 +92,12 @@
    "decisions": 6,
    "decisions_changed_by_later_prices": 0,
    "holding_now": {
-    "EFA": 0.125,
     "EEM": 0.125,
+    "EFA": 0.125,
+    "EWA": 0.125,
+    "EWC": 0.125,
     "EWG": 0.125,
     "EWU": 0.125,
-    "EWC": 0.125,
-    "EWA": 0.125,
     "EWZ": 0.125
    },
    "since": "2026-12-24",
@@ -135,8 +135,8 @@
    "decisions": 6,
    "decisions_changed_by_later_prices": 0,
    "holding_now": {
-    "SPY": 0.07692308,
     "DIA": 0.07692308,
+    "SPY": 0.07692308,
     "XLB": 0.07692308,
     "XLE": 0.07692308,
     "XLF": 0.07692308,
@@ -199,7 +199,7 @@
     "level": "too_early",
     "days": 5,
     "total_return": -0.006013045800000168,
-    "expected_return": 0.0010667389214409457,
+    "expected_return": 0.001066738921440946,
     "score": null,
     "watch_line": null,
     "alarm_line": null,
@@ -217,9 +217,9 @@
    "decisions": 6,
    "decisions_changed_by_later_prices": 0,
    "holding_now": {
+    "DBC": 0.2,
     "SPY": 0.2,
-    "VNQ": 0.2,
-    "DBC": 0.2
+    "VNQ": 0.2
    },
    "since": "2026-12-24",
    "return": -0.009289571499999982,
@@ -238,7 +238,7 @@
     "level": "too_early",
     "days": 5,
     "total_return": -0.009289571500000066,
-    "expected_return": 0.000863809188584301,
+    "expected_return": 0.0008638091885843014,
     "score": null,
     "watch_line": null,
     "alarm_line": null,
