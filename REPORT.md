@@ -1,6 +1,6 @@
 # APEX shadow league
 
-Prices up to 2026-12-31, worked out 2027-01-01 15:48 UTC. Pretend money only.
+Prices up to 2026-12-31, worked out 2027-01-02 02:47 UTC. Pretend money only.
 
 Each idea's rules were frozen on the day it joined, and each decision was written down before the market opened. Best first, by how far it beats simply holding the same funds with the same amount of money in the market.
 
